@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import {
   HashRouter,
   Navigate,
@@ -8,65 +8,156 @@ import {
 } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { KopungProvider } from './context/KopungContext';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { ToastContainer } from './components/ui/Toast';
 import { PublicLayout } from './layouts/PublicLayout';
-import { AdminLayout } from './layouts/AdminLayout';
 import { HomePage } from './pages/public/HomePage';
-import { MenuPage } from './pages/public/MenuPage';
-import { TentangPage } from './pages/public/TentangPage';
-import { KontakPage } from './pages/public/KontakPage';
-import { AdminLoginPage } from './pages/admin/AdminLoginPage';
-import { AdminMenuPage } from './pages/admin/AdminMenuPage';
-import { AdminKategoriPage } from './pages/admin/AdminKategoriPage';
-import { AdminHalamanPage } from './pages/admin/AdminHalamanPage';
-import { AdminLogoPage } from './pages/admin/AdminLogoPage';
-import { AdminFotoTentangPage } from './pages/admin/AdminFotoTentangPage';
-import { AdminCatatanPage } from './pages/admin/AdminCatatanPage';
-import { AdminPengaturanPage } from './pages/admin/AdminPengaturanPage';
+import {
+  loadKontakPage,
+  loadMenuPage,
+  loadTentangPage,
+} from './utils/routePreload';
+
+// Lazy-load secondary public routes to keep initial "/" bundle lean
+const MenuPage = React.lazy(() =>
+  loadMenuPage().then((m) => ({ default: m.MenuPage }))
+);
+const TentangPage = React.lazy(() =>
+  loadTentangPage().then((m) => ({ default: m.TentangPage }))
+);
+const KontakPage = React.lazy(() =>
+  loadKontakPage().then((m) => ({ default: m.KontakPage }))
+);
+
+// Lazy-load admin routes so public visitors do not download CMS code
+const AdminLayout = React.lazy(() =>
+  import('./layouts/AdminLayout').then((m) => ({ default: m.AdminLayout }))
+);
+const AdminLoginPage = React.lazy(() =>
+  import('./pages/admin/AdminLoginPage').then((m) => ({ default: m.AdminLoginPage }))
+);
+const AdminMenuPage = React.lazy(() =>
+  import('./pages/admin/AdminMenuPage').then((m) => ({ default: m.AdminMenuPage }))
+);
+const AdminKategoriPage = React.lazy(() =>
+  import('./pages/admin/AdminKategoriPage').then((m) => ({ default: m.AdminKategoriPage }))
+);
+const AdminHalamanPage = React.lazy(() =>
+  import('./pages/admin/AdminHalamanPage').then((m) => ({ default: m.AdminHalamanPage }))
+);
+const AdminLogoPage = React.lazy(() =>
+  import('./pages/admin/AdminLogoPage').then((m) => ({ default: m.AdminLogoPage }))
+);
+const AdminFotoTentangPage = React.lazy(() =>
+  import('./pages/admin/AdminFotoTentangPage').then((m) => ({
+    default: m.AdminFotoTentangPage,
+  }))
+);
+const AdminCatatanPage = React.lazy(() =>
+  import('./pages/admin/AdminCatatanPage').then((m) => ({ default: m.AdminCatatanPage }))
+);
+const AdminPengaturanPage = React.lazy(() =>
+  import('./pages/admin/AdminPengaturanPage').then((m) => ({
+    default: m.AdminPengaturanPage,
+  }))
+);
+
+const PublicRouteFallback: React.FC = () => (
+  <div className="min-h-[60vh] bg-[#0E1736] flex items-center justify-center p-6">
+    <p className="text-[13px] font-medium text-[#AAB0D6]">Memuat halaman…</p>
+  </div>
+);
+
+const AdminRouteFallback: React.FC = () => (
+  <div className="min-h-screen bg-[#f5efe4] flex items-center justify-center p-6">
+    <p className="text-[13px] font-medium text-[#1b2c57]/70">Memuat panel admin…</p>
+  </div>
+);
 
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: 'instant' as ScrollBehavior,
+    });
   }, [pathname]);
   return null;
 };
 
 export default function App() {
   return (
-    <MotionConfig reducedMotion="user">
-      <KopungProvider>
-        <HashRouter>
-          <ScrollToTop />
-          <Routes>
-            {/* Public Routes */}
-            <Route element={<PublicLayout />}>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/menu" element={<MenuPage />} />
-              <Route path="/tentang" element={<TentangPage />} />
-              <Route path="/kontak" element={<KontakPage />} />
-            </Route>
+    <ErrorBoundary>
+      <MotionConfig reducedMotion="user">
+        <KopungProvider>
+          <HashRouter>
+            <ScrollToTop />
+            <Routes>
+              {/* Public Routes */}
+              <Route element={<PublicLayout />}>
+                <Route path="/" element={<HomePage />} />
+                <Route
+                  path="/menu"
+                  element={
+                    <Suspense fallback={<PublicRouteFallback />}>
+                      <MenuPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/tentang"
+                  element={
+                    <Suspense fallback={<PublicRouteFallback />}>
+                      <TentangPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/kontak"
+                  element={
+                    <Suspense fallback={<PublicRouteFallback />}>
+                      <KontakPage />
+                    </Suspense>
+                  }
+                />
+              </Route>
 
-            {/* Admin Login */}
-            <Route path="/admin/login" element={<AdminLoginPage />} />
+              {/* Admin Login */}
+              <Route
+                path="/admin/login"
+                element={
+                  <Suspense fallback={<AdminRouteFallback />}>
+                    <AdminLoginPage />
+                  </Suspense>
+                }
+              />
 
-            {/* Protected Admin Dashboard Routes */}
-            <Route path="/admin" element={<AdminLayout />}>
-              <Route index element={<AdminMenuPage />} />
-              <Route path="kategori" element={<AdminKategoriPage />} />
-              <Route path="halaman" element={<AdminHalamanPage />} />
-              <Route path="logo" element={<AdminLogoPage />} />
-              <Route path="foto-tentang" element={<AdminFotoTentangPage />} />
-              <Route path="catatan" element={<AdminCatatanPage />} />
-              <Route path="pengaturan" element={<AdminPengaturanPage />} />
-            </Route>
+              {/* Protected Admin Dashboard Routes */}
+              <Route
+                path="/admin"
+                element={
+                  <Suspense fallback={<AdminRouteFallback />}>
+                    <AdminLayout />
+                  </Suspense>
+                }
+              >
+                <Route index element={<AdminMenuPage />} />
+                <Route path="kategori" element={<AdminKategoriPage />} />
+                <Route path="halaman" element={<AdminHalamanPage />} />
+                <Route path="logo" element={<AdminLogoPage />} />
+                <Route path="foto-tentang" element={<AdminFotoTentangPage />} />
+                <Route path="catatan" element={<AdminCatatanPage />} />
+                <Route path="pengaturan" element={<AdminPengaturanPage />} />
+              </Route>
 
-            {/* Fallback */}
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-          <ToastContainer />
-        </HashRouter>
-      </KopungProvider>
-    </MotionConfig>
+              {/* Fallback */}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+            <ToastContainer />
+          </HashRouter>
+        </KopungProvider>
+      </MotionConfig>
+    </ErrorBoundary>
   );
 }

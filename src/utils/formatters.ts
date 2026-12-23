@@ -1,3 +1,14 @@
+export {
+  sanitizeGoogleMapsSrc,
+  sanitizeMultilineText,
+  sanitizePlainText,
+  sanitizeSafeHttpUrl,
+  sanitizeSvgContent,
+  svgToSafeDataUrl,
+  isValidOperatingTime,
+  normalizeOperatingTime,
+} from '../shared/validation.ts';
+
 export function formatRupiah(amount: number): string {
   const safe = Number.isFinite(amount) ? Math.max(0, Math.round(amount)) : 0;
   return 'Rp ' + safe.toLocaleString('id-ID');
@@ -9,68 +20,9 @@ export function formatShortRupiah(amount: number): string {
     return `Rp ${safe / 1000}k`;
   }
   if (safe >= 1000) {
-    return `Rp ${(safe / 1000).toFixed(1).replace('.0', '')}k`;
+    return `Rp ${(safe / 1000).toFixed(1).replace(/\.0$/, '').replace('.', ',')}k`;
   }
   return formatRupiah(safe);
-}
-
-/**
- * Sanitizes plain user input text to prevent XSS / HTML injection
- * while keeping standard Indonesian punctuation intact.
- */
-export function sanitizePlainText(input: string, maxLength = 500): string {
-  return input
-    .replace(/<[^>]*>/g, '')
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, maxLength);
-}
-
-export function sanitizeMultilineText(input: string, maxLength = 2000): string {
-  return input
-    .replace(/<[^>]*>/g, '')
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
-    .trim()
-    .slice(0, maxLength);
-}
-
-export function sanitizeGoogleMapsSrc(rawInput: string, fallback: string): string {
-  const trimmed = rawInput.trim();
-  if (!trimmed) return fallback;
-
-  // Support if admin pasted full <iframe src="..."> snippet
-  const srcMatch = trimmed.match(/src=["']([^"']+)["']/i);
-  const candidate = srcMatch ? srcMatch[1] : trimmed;
-
-  try {
-    const parsed = new URL(candidate);
-    if (
-      parsed.protocol === 'https:' &&
-      (parsed.hostname === 'www.google.com' ||
-        parsed.hostname === 'maps.google.com' ||
-        parsed.hostname.endsWith('.google.com'))
-    ) {
-      return parsed.toString();
-    }
-  } catch {
-    return fallback;
-  }
-  return fallback;
-}
-
-export function sanitizeSvgContent(svgRaw: string): string | null {
-  const trimmed = svgRaw.trim();
-  if (!trimmed.toLowerCase().includes('<svg')) return null;
-
-  // Strip dangerous script tags, foreignObject, and inline event handlers
-  const cleaned = trimmed
-    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
-    .replace(/<foreignObject[\s\S]*?>[\s\S]*?<\/foreignObject>/gi, '')
-    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/javascript:/gi, '');
-
-  return cleaned;
 }
 
 export function formatRelativeTimeId(isoDate: string): string {
@@ -91,10 +43,180 @@ export function formatRelativeTimeId(isoDate: string): string {
   });
 }
 
-export function getTodayDayKey(): string {
-  const dayIndex = new Date().getDay(); // 0 = Sunday
-  const map = ['minggu', 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
-  return map[dayIndex] || 'senin';
+const DAY_KEYS_BY_INDEX = [
+  'minggu',
+  'senin',
+  'selasa',
+  'rabu',
+  'kamis',
+  'jumat',
+  'sabtu',
+] as const;
+
+const DAY_LABELS: Record<string, string> = {
+  senin: 'Senin',
+  selasa: 'Selasa',
+  rabu: 'Rabu',
+  kamis: 'Kamis',
+  jumat: 'Jumat',
+  sabtu: 'Sabtu',
+  minggu: 'Minggu',
+};
+
+function getWibParts(date: Date = new Date()): {
+  dayIndex: number;
+  dayKey: string;
+  minutes: number;
+} {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Jakarta',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(date);
+
+  const weekday = parts.find((p) => p.type === 'weekday')?.value || 'Mon';
+  const rawHour = Number(parts.find((p) => p.type === 'hour')?.value || '0');
+  const hour = rawHour === 24 ? 0 : rawHour;
+  const minute = Number(parts.find((p) => p.type === 'minute')?.value || '0');
+
+  const weekdayMap: Record<string, number> = {
+    Sun: 0,
+    Mon: 1,
+    Tue: 2,
+    Wed: 3,
+    Thu: 4,
+    Fri: 5,
+    Sat: 6,
+  };
+  const dayIndex = weekdayMap[weekday] ?? date.getDay();
+  return {
+    dayIndex,
+    dayKey: DAY_KEYS_BY_INDEX[dayIndex] || 'senin',
+    minutes: hour * 60 + minute,
+  };
+}
+
+function parseTimeToMinutes(timeStr: string, fallbackMinutes: number): number {
+  const normalized = (timeStr || '').trim().replace(':', '.');
+  if (!normalized) return fallbackMinutes;
+  const [hStr, mStr] = normalized.split('.');
+  const h = Number(hStr);
+  const m = Number(mStr || '0');
+  if (!Number.isFinite(h) || !Number.isFinite(m) || h < 0 || h > 23 || m < 0 || m > 59) {
+    return fallbackMinutes;
+  }
+  return h * 60 + m;
+}
+
+const DEFAULT_OPEN_MINS = 17 * 60; // 17.00 WIB
+const DEFAULT_CLOSE_MINS = 23 * 60 + 30; // 23.30 WIB
+
+export interface RealtimeOpenStatus {
+  isOpen: boolean;
+  label: string;
+  shortLabel: string;
+  wibTime: string;
+  todayKey: string;
+}
+
+export function getTodayDayKey(date: Date = new Date()): string {
+  return getWibParts(date).dayKey;
+}
+
+export function getRealtimeOpenStatus(
+  jamOperasional: Array<{
+    hari: string;
+    label: string;
+    buka: boolean;
+    jamBuka: string;
+    jamTutup: string;
+  }>,
+  now: Date = new Date()
+): RealtimeOpenStatus {
+  const { dayIndex, dayKey, minutes } = getWibParts(now);
+  const wibH = String(Math.floor(minutes / 60)).padStart(2, '0');
+  const wibM = String(minutes % 60).padStart(2, '0');
+  const wibTime = `${wibH}.${wibM} WIB`;
+  const findHour = (key: string) => jamOperasional.find((h) => h.hari === key);
+
+  const todayHour = findHour(dayKey);
+  const prevDayKey = DAY_KEYS_BY_INDEX[(dayIndex + 6) % 7];
+  const prevHour = findHour(prevDayKey);
+
+  // Check spillover from yesterday's overnight shift
+  if (prevHour?.buka) {
+    const pOpen = parseTimeToMinutes(prevHour.jamBuka, DEFAULT_OPEN_MINS);
+    const pClose = parseTimeToMinutes(prevHour.jamTutup, DEFAULT_CLOSE_MINS);
+    if (pClose <= pOpen && minutes < pClose) {
+      return {
+        isOpen: true,
+        label: `Buka sekarang · tutup ${prevHour.jamTutup || '23.30'}`,
+        shortLabel: `Buka · s/d ${prevHour.jamTutup || '23.30'}`,
+        wibTime,
+        todayKey: dayKey,
+      };
+    }
+  }
+
+  // Check today's shift
+  if (todayHour?.buka) {
+    const openLabel = todayHour.jamBuka || '17.00';
+    const closeLabel = todayHour.jamTutup || '23.30';
+    const openMins = parseTimeToMinutes(openLabel, DEFAULT_OPEN_MINS);
+    const closeMins = parseTimeToMinutes(closeLabel, DEFAULT_CLOSE_MINS);
+    const isOvernight = closeMins <= openMins;
+
+    if (
+      (isOvernight && minutes >= openMins) ||
+      (!isOvernight && minutes >= openMins && minutes < closeMins)
+    ) {
+      return {
+        isOpen: true,
+        label: `Buka sekarang · tutup ${closeLabel}`,
+        shortLabel: `Buka · s/d ${closeLabel}`,
+        wibTime,
+        todayKey: dayKey,
+      };
+    }
+
+    if (minutes < openMins) {
+      return {
+        isOpen: false,
+        label: `Tutup · buka pukul ${openLabel}`,
+        shortLabel: `Tutup · buka ${openLabel}`,
+        wibTime,
+        todayKey: dayKey,
+      };
+    }
+  }
+
+  // Otherwise look for next open day within 7 days
+  for (let offset = 1; offset <= 7; offset++) {
+    const nextKey = DAY_KEYS_BY_INDEX[(dayIndex + offset) % 7];
+    const nextHour = findHour(nextKey);
+    if (nextHour?.buka) {
+      const openLabel = nextHour.jamBuka || '17.00';
+      const when =
+        offset === 1 ? 'besok' : nextHour.label || DAY_LABELS[nextKey] || nextKey;
+      return {
+        isOpen: false,
+        label: `Tutup · buka ${when} ${openLabel}`,
+        shortLabel: `Tutup · ${when} ${openLabel}`,
+        wibTime,
+        todayKey: dayKey,
+      };
+    }
+  }
+
+  return {
+    isOpen: false,
+    label: 'Sementara tutup',
+    shortLabel: 'Tutup',
+    wibTime,
+    todayKey: dayKey,
+  };
 }
 
 export function formatBytes(bytes: number): string {
@@ -105,8 +227,7 @@ export function formatBytes(bytes: number): string {
 }
 
 /**
- * Center-crops an uploaded image to 4:3 and compresses it to WebP/JPEG data URL
- * so localStorage remains fast and under quota.
+ * Center-crops an uploaded image and compresses it to WebP/JPEG data URL.
  */
 export async function compressAndCropImage(
   file: File,
@@ -157,7 +278,10 @@ export async function compressAndCropImage(
         }
 
         ctx.drawImage(img, cropX, cropY, cropW, cropH, 0, 0, outW, outH);
-        const mime = file.type === 'image/png' && aspectRatio === 0 ? 'image/png' : 'image/jpeg';
+        const mime =
+          file.type === 'image/png' && aspectRatio === 0
+            ? 'image/png'
+            : 'image/jpeg';
         resolve(canvas.toDataURL(mime, quality));
       };
       img.src = String(reader.result);

@@ -44,18 +44,32 @@ export const AdminKategoriPage: React.FC = () => {
   };
 
   const handleSaveModal = () => {
-    if (!catName.trim()) {
+    const trimmed = catName.trim();
+    if (!trimmed) {
       showToast('Nama kategori tidak boleh kosong.', 'error');
       return;
     }
-    if (modalMode === 'add') {
-      addCategory(catName, catNote);
-      showToast(`Kategori "${catName.trim()}" ditambahkan`, 'success');
-    } else if (modalMode === 'edit' && editingCat) {
-      editCategory(editingCat.id, { nama: catName, catatan: catNote });
-      showToast(`Kategori "${catName.trim()}" diperbarui`, 'success');
-    }
-    setModalMode(null);
+    const mode = modalMode;
+    const target = editingCat;
+    void (async () => {
+      if (mode === 'add') {
+        const res = await addCategory(trimmed, catNote);
+        if (res.ok) {
+          showToast(`Kategori "${trimmed}" ditambahkan`, 'success');
+          setModalMode(null);
+        } else {
+          showToast(res.error || 'Gagal menambah kategori.', 'error');
+        }
+      } else if (mode === 'edit' && target) {
+        const res = await editCategory(target.id, { nama: trimmed, catatan: catNote });
+        if (res.ok) {
+          showToast(`Kategori "${trimmed}" diperbarui`, 'success');
+          setModalMode(null);
+        } else {
+          showToast(res.error || 'Gagal memperbarui kategori.', 'error');
+        }
+      }
+    })();
   };
 
   const moveCategoryByStep = (index: number, delta: number) => {
@@ -64,8 +78,14 @@ export const AdminKategoriPage: React.FC = () => {
     const ids = sortedCategories.map((c) => c.id);
     const [moved] = ids.splice(index, 1);
     ids.splice(targetIndex, 0, moved);
-    reorderCategoryList(ids);
-    showToast('Urutan kategori diperbarui', 'success');
+    void (async () => {
+      const res = await reorderCategoryList(ids);
+      if (res.ok) {
+        showToast('Urutan kategori diperbarui', 'success');
+      } else {
+        showToast(res.error || 'Gagal menyimpan urutan kategori.', 'error');
+      }
+    })();
   };
 
   const handleDropAt = (targetIdx: number) => {
@@ -79,10 +99,16 @@ export const AdminKategoriPage: React.FC = () => {
     }
     const [moved] = ids.splice(fromIdx, 1);
     ids.splice(targetIdx, 0, moved);
-    reorderCategoryList(ids);
     setDraggedId(null);
     setDragOverIdx(null);
-    showToast('Urutan kategori diperbarui', 'success');
+    void (async () => {
+      const res = await reorderCategoryList(ids);
+      if (res.ok) {
+        showToast('Urutan kategori diperbarui', 'success');
+      } else {
+        showToast(res.error || 'Gagal menyimpan urutan kategori.', 'error');
+      }
+    })();
   };
 
   return (
@@ -288,11 +314,17 @@ export const AdminKategoriPage: React.FC = () => {
         variant="danger"
         icon="trash"
         onConfirm={() => {
-          if (deletingCat) {
-            removeCategory(deletingCat.id);
-            showToast(`Kategori "${deletingCat.nama}" dihapus`, 'deleted');
-          }
+          const target = deletingCat;
           setDeletingCat(null);
+          if (!target) return;
+          void (async () => {
+            const res = await removeCategory(target.id);
+            if (res.ok) {
+              showToast(`Kategori "${target.nama}" dihapus`, 'deleted');
+            } else {
+              showToast(res.error || 'Gagal menghapus kategori.', 'error');
+            }
+          })();
         }}
         onCancel={() => setDeletingCat(null)}
       />

@@ -1,9 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useKopung } from '../../context/KopungContext';
 import { LogoMark } from '../../components/LogoMark';
 import { PageMeta } from '../../components/ui/PageMeta';
 import { LogoColorMode } from '../../types/kopung';
-import { sanitizeSvgContent } from '../../utils/formatters';
+import { sanitizeSvgContent } from '../../shared/validation';
 
 export const AdminLogoPage: React.FC = () => {
   const { db, editSettings, showToast } = useKopung();
@@ -15,6 +15,12 @@ export const AdminLogoPage: React.FC = () => {
   const [isDragging, setIsDragging] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setNamaKedai(s.namaKedai);
+    setTagline(s.tagline);
+    setInstagram(s.instagram);
+  }, [s.namaKedai, s.tagline, s.instagram]);
 
   const handleLogoFile = (file?: File) => {
     if (!file) return;
@@ -37,18 +43,31 @@ export const AdminLogoPage: React.FC = () => {
     reader.onerror = () => showToast('Gagal membaca file logo.', 'error');
     reader.onload = () => {
       const content = String(reader.result || '');
-      if (isSvg) {
-        const cleaned = sanitizeSvgContent(content);
-        if (!cleaned) {
-          showToast('File SVG tidak valid.', 'error');
-          return;
+      void (async () => {
+        if (isSvg) {
+          const cleaned = sanitizeSvgContent(content);
+          if (!cleaned) {
+            showToast(
+              'File SVG tidak valid atau mengandung elemen tidak aman.',
+              'error'
+            );
+            return;
+          }
+          const res = await editSettings({ logoCustom: cleaned, logoType: 'svg' });
+          if (res.ok) {
+            showToast('Logo SVG berhasil diperbarui', 'success');
+          } else {
+            showToast(res.error || 'Gagal menyimpan logo SVG.', 'error');
+          }
+        } else {
+          const res = await editSettings({ logoCustom: content, logoType: 'image' });
+          if (res.ok) {
+            showToast('Logo PNG berhasil diperbarui', 'success');
+          } else {
+            showToast(res.error || 'Gagal menyimpan logo PNG.', 'error');
+          }
         }
-        editSettings({ logoCustom: cleaned, logoType: 'svg' });
-        showToast('Logo SVG berhasil diperbarui', 'success');
-      } else {
-        editSettings({ logoCustom: content, logoType: 'image' });
-        showToast('Logo PNG berhasil diperbarui', 'success');
-      }
+      })();
     };
 
     if (isSvg) {
@@ -59,12 +78,18 @@ export const AdminLogoPage: React.FC = () => {
   };
 
   const handleRestoreDefault = () => {
-    editSettings({
-      logoCustom: '',
-      logoType: 'default',
-      logoColorMode: 'krem',
-    });
-    showToast('Logo dikembalikan ke bawaan Kopung', 'success');
+    void (async () => {
+      const res = await editSettings({
+        logoCustom: '',
+        logoType: 'default',
+        logoColorMode: 'krem',
+      });
+      if (res.ok) {
+        showToast('Logo dikembalikan ke bawaan Kopung', 'success');
+      } else {
+        showToast(res.error || 'Gagal mengembalikan logo.', 'error');
+      }
+    })();
   };
 
   const handleSaveIdentity = (e: React.FormEvent) => {
@@ -74,14 +99,26 @@ export const AdminLogoPage: React.FC = () => {
       return;
     }
     const cleanIg = instagram.trim() || '@kedai.kopung';
-    const igHandle = cleanIg.replace(/^@/, '');
-    editSettings({
-      namaKedai: namaKedai.trim(),
-      tagline: tagline.trim(),
-      instagram: cleanIg.startsWith('@') ? cleanIg : `@${cleanIg}`,
-      instagramUrl: `https://instagram.com/${igHandle}`,
-    });
-    showToast('Identitas kedai berhasil disimpan', 'success');
+    const normalizedIg = cleanIg.startsWith('@') ? cleanIg : `@${cleanIg}`;
+    const igHandle = normalizedIg.replace(/^@/, '');
+    // Preserve custom instagramUrl when the handle itself did not change
+    const nextInstagramUrl =
+      normalizedIg === s.instagram && s.instagramUrl
+        ? s.instagramUrl
+        : `https://instagram.com/${igHandle}`;
+    void (async () => {
+      const res = await editSettings({
+        namaKedai: namaKedai.trim(),
+        tagline: tagline.trim(),
+        instagram: normalizedIg,
+        instagramUrl: nextInstagramUrl,
+      });
+      if (res.ok) {
+        showToast('Identitas kedai berhasil disimpan', 'success');
+      } else {
+        showToast(res.error || 'Gagal menyimpan identitas kedai.', 'error');
+      }
+    })();
   };
 
   const colorOptions: { value: LogoColorMode; label: string }[] = [
@@ -183,8 +220,14 @@ export const AdminLogoPage: React.FC = () => {
                     key={opt.value}
                     type="button"
                     onClick={() => {
-                      editSettings({ logoColorMode: opt.value });
-                      showToast(`Warna logo: ${opt.label}`, 'success');
+                      void (async () => {
+                        const res = await editSettings({ logoColorMode: opt.value });
+                        if (res.ok) {
+                          showToast(`Warna logo: ${opt.label}`, 'success');
+                        } else {
+                          showToast(res.error || 'Gagal mengubah warna logo.', 'error');
+                        }
+                      })();
                     }}
                     className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-colors cursor-pointer ${
                       active
@@ -207,13 +250,19 @@ export const AdminLogoPage: React.FC = () => {
               aria-checked={s.useLogoAsFavicon}
               onClick={() => {
                 const next = !s.useLogoAsFavicon;
-                editSettings({ useLogoAsFavicon: next });
-                showToast(
-                  next
-                    ? 'Ikon tab browser mengikuti logo'
-                    : 'Ikon tab browser kembali default',
-                  'success'
-                );
+                void (async () => {
+                  const res = await editSettings({ useLogoAsFavicon: next });
+                  if (res.ok) {
+                    showToast(
+                      next
+                        ? 'Ikon tab browser mengikuti logo'
+                        : 'Ikon tab browser kembali default',
+                      'success'
+                    );
+                  } else {
+                    showToast(res.error || 'Gagal menyimpan pengaturan ikon.', 'error');
+                  }
+                })();
               }}
               className={`w-10 h-6 rounded-full relative transition-colors cursor-pointer ${
                 s.useLogoAsFavicon ? 'bg-[#3B54FF]' : 'bg-[#C9CDE6]'
@@ -236,7 +285,7 @@ export const AdminLogoPage: React.FC = () => {
               Pratinjau langsung
             </div>
 
-            <div className="bg-[#0A0F2E] rounded-[14px] px-5 py-3 flex items-center justify-between">
+            <div className="bg-[#0E1736] rounded-[14px] px-5 py-3 flex items-center justify-between">
               <LogoMark size="sm" />
               <div className="flex gap-4 text-[11px] text-[#AAB0D6]">
                 <span>Beranda</span>
@@ -247,14 +296,14 @@ export const AdminLogoPage: React.FC = () => {
 
             <div className="grid grid-cols-3 gap-3 mt-3">
               <div className="bg-[#2B3FC0] h-[126px] rounded-2xl flex items-center justify-center">
-                <LogoMark size="lg" />
+                <LogoMark size="lg" variant="circle" className="border border-white/20" />
               </div>
               <div className="bg-white border border-[#D3D8F3] h-[126px] rounded-2xl flex items-center justify-center">
                 <LogoMark size="lg" forceColor="blue" />
               </div>
               <div className="bg-[#EEF0FB] h-[126px] rounded-2xl flex flex-col items-center justify-center gap-2">
-                <div className="w-9 h-9 rounded-lg bg-[#2B3FC0] flex items-center justify-center">
-                  <LogoMark size="xs" />
+                <div className="w-9 h-9 rounded-lg overflow-hidden bg-[#1B2C57] flex items-center justify-center">
+                  <LogoMark variant="fill" />
                 </div>
                 <span className="text-[11px] text-[#6b7094]">Tab browser</span>
               </div>

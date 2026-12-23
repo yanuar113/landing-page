@@ -4,6 +4,8 @@ import { X } from 'lucide-react';
 import { useKopung } from '../context/KopungContext';
 import { NoteColor, VisitorNote } from '../types/kopung';
 import { StickyNote } from './StickyNote';
+import { TurnstileWidget } from './TurnstileWidget';
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
 
 interface WriteNoteModalProps {
   open: boolean;
@@ -18,15 +20,26 @@ const NOTE_COLORS: { hex: NoteColor; label: string }[] = [
   { hex: '#FFE0CC', label: 'Peach' },
 ];
 
+function createRequestId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `req-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 export const WriteNoteModal: React.FC<WriteNoteModalProps> = ({
   open,
   onClose,
   onCreated,
 }) => {
-  const { submitVisitorNote, showToast } = useKopung();
+  const { db, submitVisitorNote, turnstileSiteKey, showToast } = useKopung();
   const [nama, setNama] = useState('');
   const [pesan, setPesan] = useState('');
   const [warna, setWarna] = useState<NoteColor>('#FFF3B8');
+  const [website, setWebsite] = useState(''); // Honeypot field
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [requestId, setRequestId] = useState<string>(() => createRequestId());
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
   const modalRef = useRef<HTMLDivElement>(null);
@@ -35,51 +48,58 @@ export const WriteNoteModal: React.FC<WriteNoteModalProps> = ({
   useEffect(() => {
     if (!open) return;
     setError('');
-    const prev = document.activeElement as HTMLElement | null;
-    const timer = window.setTimeout(() => nameInputRef.current?.focus(), 40);
+    setWebsite('');
+    setTurnstileToken(null);
+    setRequestId(createRequestId());
+  }, [open]);
 
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      }
-      if (e.key === 'Tab' && modalRef.current) {
-        const focusables = modalRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
+  useModalFocusTrap(open, modalRef, onClose, nameInputRef);
 
-    window.addEventListener('keydown', handleKey);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('keydown', handleKey);
-      prev?.focus?.();
-    };
-  }, [open, onClose]);
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setError('');
-    const res = submitVisitorNote({ nama, pesan, warna });
-    if (!res.ok) {
-      setError(res.error || 'Gagal menempel catatan.');
+
+    if (!pesan.trim()) {
+      setError('Pesan tidak boleh kosong.');
       return;
     }
-    showToast('Catatan berhasil ditempel!', 'success');
+    if (turnstileSiteKey && !turnstileToken) {
+      setError('Selesaikan verifikasi keamanan terlebih dahulu.');
+      return;
+    }
+
+    setSubmitting(true);
+    const res = await submitVisitorNote({
+      nama,
+      pesan,
+      warna,
+      website,
+      clientRequestId: requestId,
+      turnstileToken,
+    });
+    setSubmitting(false);
+
+    if (!res.ok) {
+      setError(res.error || 'Gagal mengirim catatan.');
+      return;
+    }
+
+    if (res.publishedImmediately) {
+      showToast('Catatan berhasil ditempel!', 'success');
+      if (res.note) onCreated?.(res.note);
+    } else {
+      showToast(
+        'Catatan terkirim! Admin akan meninjaunya sebelum tampil di papan.',
+        'success'
+      );
+    }
+
     setNama('');
     setPesan('');
-    if (res.note) onCreated?.(res.note);
+    setWebsite('');
+    setTurnstileToken(null);
+    setRequestId(createRequestId());
     onClose();
   };
 
@@ -97,7 +117,7 @@ export const WriteNoteModal: React.FC<WriteNoteModalProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#0A0F2E]/78 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#0E1736]/78 backdrop-blur-xs"
           />
 
           <motion.div
@@ -118,7 +138,7 @@ export const WriteNoteModal: React.FC<WriteNoteModalProps> = ({
             </button>
 
             {/* Left Form */}
-            <form onSubmit={handleSubmit} className="p-7 sm:p-10">
+            <form onSubmit={(e) => void handleSubmit(e)} className="p-7 sm:p-10">
               <h2
                 id="write-note-title"
                 className="font-heading text-2xl sm:text-[32px] font-bold tracking-[-0.02em] m-0"
@@ -128,6 +148,20 @@ export const WriteNoteModal: React.FC<WriteNoteModalProps> = ({
               <p className="mt-2 mb-0 text-sm text-[#6b7094]">
                 Tinggalkan kesan singkat untuk Kopung.
               </p>
+
+              {/* Anti-bot honeypot field hidden from human users */}
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="note-website">Website</label>
+                <input
+                  id="note-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                />
+              </div>
 
               <label
                 htmlFor="note-author"
@@ -161,7 +195,7 @@ export const WriteNoteModal: React.FC<WriteNoteModalProps> = ({
                   setPesan(e.target.value);
                   if (error) setError('');
                 }}
-                placeholder="Ceritakan kopi favoritmu atau suasana malam ini..."
+                placeholder="Tulis menu favoritmu atau kesan mampir hari ini..."
                 className="w-full px-4 py-3 border border-[#D3D8F3] rounded-xl text-sm bg-white text-[#111218] resize-none focus:outline-none focus:border-[#3B54FF]"
               />
               <div className="text-right text-xs text-[#6b7094] mt-1 tabular-nums">
@@ -171,7 +205,11 @@ export const WriteNoteModal: React.FC<WriteNoteModalProps> = ({
               <div className="block text-xs text-[#6b7094] mt-3 mb-2">
                 Warna
               </div>
-              <div className="flex gap-2.5" role="radiogroup" aria-label="Pilih warna catatan">
+              <div
+                className="flex gap-2.5"
+                role="radiogroup"
+                aria-label="Pilih warna catatan"
+              >
                 {NOTE_COLORS.map((c) => {
                   const selected = warna === c.hex;
                   return (
@@ -193,6 +231,15 @@ export const WriteNoteModal: React.FC<WriteNoteModalProps> = ({
                 })}
               </div>
 
+              {turnstileSiteKey && (
+                <div className="mt-4">
+                  <TurnstileWidget
+                    siteKey={turnstileSiteKey}
+                    onVerify={setTurnstileToken}
+                  />
+                </div>
+              )}
+
               {error && (
                 <p
                   role="alert"
@@ -205,9 +252,10 @@ export const WriteNoteModal: React.FC<WriteNoteModalProps> = ({
               <div className="flex flex-wrap gap-2.5 mt-7">
                 <button
                   type="submit"
-                  className="font-heading flex-1 px-6 py-3.5 rounded-full bg-[#3B54FF] text-white text-sm font-medium hover:scale-[1.02] transition-transform cursor-pointer"
+                  disabled={submitting}
+                  className="font-heading flex-1 px-6 py-3.5 rounded-full bg-[#3B54FF] text-white text-sm font-medium hover:scale-[1.02] transition-transform disabled:opacity-60 cursor-pointer"
                 >
-                  Tempel catatan
+                  {submitting ? 'Mengirim…' : 'Tempel catatan'}
                 </button>
                 <button
                   type="button"
@@ -218,15 +266,17 @@ export const WriteNoteModal: React.FC<WriteNoteModalProps> = ({
                 </button>
               </div>
 
-              <p className="text-xs text-[#6b7094] mt-3.5 mb-0">
-                Satu catatan per menit agar tetap rapi.
+              <p className="text-xs text-[#6b7094] mt-3.5 mb-0 leading-relaxed">
+                {db.settings.commentAutoApprove
+                  ? 'Kamu bisa mengirim satu catatan setiap menit.'
+                  : 'Catatan baru akan ditinjau admin terlebih dahulu sebelum tayang di papan.'}
               </p>
             </form>
 
             {/* Right Navy Live Preview */}
-            <div className="bg-[#0A0F2E] flex items-center justify-center p-8 sm:p-10">
+            <div className="bg-[#1B2C57] flex items-center justify-center p-8 sm:p-10">
               <div className="w-full max-w-[300px]">
-                <div className="font-heading text-[11px] tracking-[0.22em] uppercase text-[#7F93FF] mb-5">
+                <div className="font-heading font-semibold text-[11px] tracking-[0.22em] uppercase text-[#7F93FF] mb-5">
                   Pratinjau
                 </div>
                 <StickyNote

@@ -14,6 +14,10 @@ import { MenuIllustration } from '../../components/MenuIllustration';
 import { PageMeta } from '../../components/ui/PageMeta';
 import { MenuItem } from '../../types/kopung';
 import { formatRupiah } from '../../utils/formatters';
+import {
+  cardGridStaggerVariants,
+  staggerCardVariants,
+} from '../../utils/motion';
 
 export const AdminMenuPage: React.FC = () => {
   const {
@@ -51,12 +55,17 @@ export const AdminMenuPage: React.FC = () => {
     });
   }, [sortedMenus, catFilter, search]);
 
-  const handleToggleAvailable = (menu: MenuItem) => {
-    editMenu(menu.id, { tersedia: !menu.tersedia });
-    showToast(
-      `${menu.nama} ${!menu.tersedia ? 'ditampilkan' : 'disembunyikan'} di website`,
-      'success'
-    );
+  const handleToggleAvailable = async (menu: MenuItem) => {
+    const next = !menu.tersedia;
+    const res = await editMenu(menu.id, { tersedia: next });
+    if (res.ok) {
+      showToast(
+        `${menu.nama} ${next ? 'ditampilkan' : 'disembunyikan'} di website`,
+        'success'
+      );
+    } else {
+      showToast(res.error || 'Gagal memperbarui status menu.', 'error');
+    }
   };
 
   const columns: DataTableColumn<MenuItem>[] = [
@@ -205,18 +214,21 @@ export const AdminMenuPage: React.FC = () => {
       </div>
 
       {/* 4 Summary Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <motion.div
+        variants={cardGridStaggerVariants}
+        initial="hidden"
+        animate="visible"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6"
+      >
         {[
           { label: 'Total menu', value: sortedMenus.length },
           { label: 'Featured', value: featuredCount },
           { label: 'Kategori', value: sortedCategories.length },
           { label: 'Catatan baru', value: newNotesCount },
-        ].map((card, i) => (
+        ].map((card) => (
           <motion.div
             key={card.label}
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, delay: i * 0.05 }}
+            variants={staggerCardVariants}
             className="bg-white rounded-[18px] p-5 shadow-xs border border-[#E3E6F7]/70"
           >
             <div className="text-xs text-[#6b7094]">{card.label}</div>
@@ -225,7 +237,7 @@ export const AdminMenuPage: React.FC = () => {
             </div>
           </motion.div>
         ))}
-      </div>
+      </motion.div>
 
       {/* Filter & Search Bar */}
       <div className="flex flex-wrap items-center gap-3 mb-4">
@@ -267,9 +279,15 @@ export const AdminMenuPage: React.FC = () => {
         open={addOpen}
         categories={sortedCategories}
         onSave={(payload) => {
-          const item = addMenu(payload);
-          setAddOpen(false);
-          showToast(`${item.nama} berhasil ditambahkan`, 'success');
+          void (async () => {
+            const res = await addMenu(payload);
+            if (res.ok && res.data) {
+              setAddOpen(false);
+              showToast(`${res.data.nama} berhasil ditambahkan`, 'success');
+            } else {
+              showToast(res.error || 'Gagal menambahkan menu.', 'error');
+            }
+          })();
         }}
         onClose={() => setAddOpen(false)}
         onError={(msg) => showToast(msg, 'error')}
@@ -287,9 +305,16 @@ export const AdminMenuPage: React.FC = () => {
             initialMenu={editingMenu}
             categories={sortedCategories}
             onSave={(payload) => {
-              editMenu(editingMenu.id, payload);
-              showToast(`${payload.nama} berhasil disimpan`, 'success');
-              setEditingMenu(null);
+              const targetId = editingMenu.id;
+              void (async () => {
+                const res = await editMenu(targetId, payload);
+                if (res.ok) {
+                  showToast(`${payload.nama} berhasil disimpan`, 'success');
+                  setEditingMenu(null);
+                } else {
+                  showToast(res.error || 'Gagal menyimpan perubahan menu.', 'error');
+                }
+              })();
             }}
             onCancel={() => setEditingMenu(null)}
             onError={(msg) => showToast(msg, 'error')}
@@ -307,11 +332,17 @@ export const AdminMenuPage: React.FC = () => {
         variant="danger"
         icon="trash"
         onConfirm={() => {
-          if (deletingMenu) {
-            removeMenu(deletingMenu.id);
-            showToast(`${deletingMenu.nama} dihapus`, 'deleted');
-          }
+          const target = deletingMenu;
           setDeletingMenu(null);
+          if (!target) return;
+          void (async () => {
+            const res = await removeMenu(target.id);
+            if (res.ok) {
+              showToast(`${target.nama} dihapus`, 'deleted');
+            } else {
+              showToast(res.error || 'Gagal menghapus menu.', 'error');
+            }
+          })();
         }}
         onCancel={() => setDeletingMenu(null)}
       />

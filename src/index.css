@@ -2,26 +2,53 @@
 
 @layer base {
   :root {
-    --kopung-navy: #0A0F2E;
-    --kopung-navy-card: #11173F;
+    --kopung-navy: #0E1736;
+    --kopung-navy-card: #1B2C57;
     --kopung-blue: #2B3FC0;
     --kopung-accent: #3B54FF;
     --kopung-light-blue: #7F93FF;
-    --kopung-muted: #AAB0D6;
+    --kopung-muted: #AAB6DC;
     --kopung-ice: #EEF0FB;
-    --kopung-cream: #EDE3CF;
+    --kopung-cream: #D8C2A9;
     --kopung-danger: #C73030;
   }
 
   html {
     scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
 
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #0A0F2E;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    background-color: #0E1736;
     color: #FFFFFF;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
+
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .font-heading {
@@ -31,6 +58,7 @@
 .font-editorial {
   font-family: 'Fraunces', Georgia, serif;
   font-style: italic;
+  font-optical-sizing: auto;
 }
 
 .font-handwriting {
@@ -43,17 +71,17 @@
 
 /* Checkerboard backgrounds */
 .bg-checker-hero {
-  background: repeating-conic-gradient(#2B3FC0 0% 25%, #0A0F2E 0% 50%) 0 0 / 64px 64px;
+  background: repeating-conic-gradient(#1B2C57 0% 25%, #0E1736 0% 50%) 0 0 / 64px 64px;
   animation: kopung-checker 5s linear infinite;
 }
 
 .bg-checker-light {
-  background: repeating-conic-gradient(#2B3FC0 0% 25%, #FFFFFF 0% 50%) 0 0 / 64px 64px;
+  background: repeating-conic-gradient(#1B2C57 0% 25%, #FFFFFF 0% 50%) 0 0 / 64px 64px;
   animation: kopung-checker 6s linear infinite;
 }
 
 .bg-checker-login {
-  background: repeating-conic-gradient(#1B2A8F 0% 25%, #2B3FC0 0% 50%) 0 0 / 64px 64px;
+  background: repeating-conic-gradient(#132042 0% 25%, #1B2C57 0% 50%) 0 0 / 64px 64px;
   animation: kopung-checker 6s linear infinite;
 }
 
@@ -118,7 +146,7 @@
 /* Wordmark outline for footer */
 .kopung-outline-wordmark {
   color: transparent;
-  -webkit-text-stroke: 1.5px rgba(127, 147, 255, 0.45);
+  -webkit-text-stroke: 1.5px rgba(216, 194, 169, 0.42);
 }
 
 /* Respect prefers-reduced-motion */

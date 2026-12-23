@@ -5,7 +5,7 @@ import { useKopung } from '../../context/KopungContext';
 import { ToastType } from '../../types/kopung';
 
 const STYLE_MAP: Record<ToastType, string> = {
-  success: 'bg-[#0A0F2E] text-white border border-white/15',
+  success: 'bg-[#0E1736] text-white border border-white/15',
   error: 'bg-[#C73030] text-white',
   info: 'bg-[#E6EAFF] text-[#111218] border border-[#C9D0F5]',
   deleted: 'bg-[#2FA866] text-white',

@@ -11,7 +11,7 @@ const ADMIN_NAV = [
   { to: '/admin/kategori', label: 'Kategori', end: false },
   { to: '/admin/halaman', label: 'Halaman & Info Kedai', end: false },
   { to: '/admin/logo', label: 'Logo & Identitas', end: false },
-  { to: '/admin/foto-tentang', label: 'Foto Tentang Kami', end: false },
+  { to: '/admin/foto-tentang', label: 'Foto & Galeri', end: false },
   { to: '/admin/catatan', label: 'Moderasi Catatan', end: false, badge: true },
   { to: '/admin/pengaturan', label: 'Pengaturan', end: false },
 ];
@@ -24,15 +24,17 @@ export const AdminSidebar: React.FC = () => {
 
   const handleConfirmLogout = () => {
     setLogoutOpen(false);
-    logoutAdmin();
-    navigate('/admin/login');
+    void (async () => {
+      await logoutAdmin();
+      navigate('/admin/login');
+    })();
   };
 
   const navContent = (onItemClick?: () => void) => (
     <>
       <div className="flex items-center gap-2.5 px-2 pb-7">
         <LogoMark size="sm" />
-        <span className="font-heading text-[10px] tracking-wider bg-[#1B2A8F] text-white px-2.5 py-1 rounded-full font-semibold">
+        <span className="font-heading text-[10px] tracking-wider bg-[#1B2C57] text-[#D8C2A9] border border-white/10 px-2.5 py-1 rounded-full font-semibold">
           ADMIN
         </span>
       </div>
@@ -88,15 +90,15 @@ export const AdminSidebar: React.FC = () => {
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex w-[250px] shrink-0 bg-[#0A0F2E] text-white px-5 py-7 flex-col min-h-screen sticky top-0 h-screen">
+      <aside className="hidden lg:flex w-[250px] shrink-0 bg-[#0E1736] text-white px-5 py-7 flex-col min-h-screen sticky top-0 h-screen">
         {navContent()}
       </aside>
 
       {/* Mobile Top Bar */}
-      <div className="lg:hidden sticky top-0 z-40 bg-[#0A0F2E] text-white px-4 py-3 flex items-center justify-between border-b border-white/10">
+      <div className="lg:hidden sticky top-0 z-40 bg-[#0E1736] text-white px-4 py-3 flex items-center justify-between border-b border-white/10">
         <div className="flex items-center gap-2.5">
           <LogoMark size="xs" />
-          <span className="font-heading text-[10px] bg-[#1B2A8F] px-2 py-0.5 rounded-full font-semibold">
+          <span className="font-heading text-[10px] bg-[#1B2C57] text-[#D8C2A9] px-2 py-0.5 rounded-full font-semibold">
             ADMIN
           </span>
         </div>
@@ -126,7 +128,7 @@ export const AdminSidebar: React.FC = () => {
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ duration: 0.25 }}
-              className="relative z-10 w-[260px] h-full bg-[#0A0F2E] text-white px-5 py-6 flex flex-col"
+              className="relative z-10 w-[260px] h-full bg-[#0E1736] text-white px-5 py-6 flex flex-col"
             >
               <button
                 type="button"

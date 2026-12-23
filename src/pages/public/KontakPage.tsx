@@ -1,22 +1,47 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { useKopung } from '../../context/KopungContext';
 import { PageMeta } from '../../components/ui/PageMeta';
-import { getTodayDayKey } from '../../utils/formatters';
-
-const IG_TILES = [
-  { bg: '#2B3FC0', label: 'Titik Kumpul' },
-  { bg: '#D9E6FF', label: 'Kopi Susu' },
-  { bg: '#FFE0CC', label: 'Ngopi Sore' },
-  { bg: '#050818', label: 'Malam Panjang' },
-  { bg: '#D6F2E4', label: 'Matcha Latte' },
-  { bg: '#FFF3B8', label: 'Teman Ngobrol' },
-];
+import { getRealtimeOpenStatus } from '../../utils/formatters';
+import { sanitizeGoogleMapsSrc, sanitizeSafeHttpUrl } from '../../shared/validation';
+import { DEFAULT_MAPS_EMBED_URL } from '../../data/seedData';
+import {
+  REVEAL_VIEWPORT,
+  fadeInVariants,
+  heroTextVariants,
+  sectionStaggerVariants,
+  staggerItemVariants,
+} from '../../utils/motion';
 
 export const KontakPage: React.FC = () => {
   const { db } = useKopung();
   const s = db.settings;
-  const todayKey = getTodayDayKey();
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 30000);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') setNow(new Date());
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
+
+  const safeMapsDirect =
+    sanitizeSafeHttpUrl(s.mapsDirectUrl) ||
+    'https://maps.google.com/?q=Kedai+Kopi+Kopung';
+  const safeIgUrl =
+    sanitizeSafeHttpUrl(s.instagramUrl) || 'https://instagram.com/kedai.kopung';
+  const safeMapsEmbed = sanitizeGoogleMapsSrc(
+    s.mapsEmbedUrl,
+    DEFAULT_MAPS_EMBED_URL
+  );
+
+  const liveStatus = getRealtimeOpenStatus(s.jamOperasional, now);
+  const todayKey = liveStatus.todayKey;
   const openHour = s.jamOperasional.find((h) => h.buka)?.jamBuka || '17.00';
   const closeHour = s.jamOperasional.find((h) => h.buka)?.jamTutup || '23.30';
 
@@ -28,16 +53,16 @@ export const KontakPage: React.FC = () => {
       />
 
       {/* Header */}
-      <section className="max-w-[1280px] mx-auto px-5 sm:px-10 pt-12 sm:pt-16 pb-10 sm:pb-12">
+      <section className="max-w-[1280px] mx-auto px-4 sm:px-10 pt-7 sm:pt-16 pb-5 sm:pb-12">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
+          variants={heroTextVariants}
+          initial="hidden"
+          animate="visible"
         >
-          <span className="font-heading text-xs tracking-[0.22em] uppercase text-[#7F93FF]">
+          <span className="font-heading font-semibold text-[11px] sm:text-xs tracking-[0.2em] sm:tracking-[0.22em] uppercase text-[#7F93FF]">
             Kontak &amp; Lokasi
           </span>
-          <h1 className="font-heading mt-4 mb-0 text-[44px] sm:text-[68px] lg:text-[80px] font-bold leading-none tracking-[-0.03em] text-white">
+          <h1 className="font-heading mt-2.5 sm:mt-4 mb-0 text-[36px] sm:text-[68px] lg:text-[80px] font-bold leading-[1.03] sm:leading-none tracking-[-0.03em] text-white">
             Datang,{' '}
             <span className="font-editorial font-normal text-[#7F93FF]">
               ngopi.
@@ -47,28 +72,31 @@ export const KontakPage: React.FC = () => {
       </section>
 
       {/* Main 2 Columns */}
-      <section className="max-w-[1280px] mx-auto px-5 sm:px-10 pb-16 sm:pb-20 grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+      <section className="max-w-[1280px] mx-auto px-4 sm:px-10 pb-12 sm:pb-20 grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-5 items-stretch">
         {/* Left Info Cards */}
-        <div className="flex flex-col gap-5">
+        <motion.div
+          variants={sectionStaggerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={REVEAL_VIEWPORT}
+          className="flex flex-col gap-3.5 sm:gap-5"
+        >
           {/* Address Card */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5 }}
-            className="bg-[#2B3FC0] rounded-[28px] p-7 sm:p-8"
+            variants={staggerItemVariants}
+            className="bg-[#1B2C57] rounded-[22px] sm:rounded-[28px] p-5 sm:p-8 border border-white/10 shadow-xl"
           >
-            <span className="font-heading text-xs tracking-[0.22em] uppercase text-white/90">
+            <span className="font-heading font-semibold text-[11px] sm:text-xs tracking-[0.2em] sm:tracking-[0.22em] uppercase text-[#D8C2A9]">
               Alamat
             </span>
-            <h2 className="font-heading text-3xl font-bold mt-3.5 mb-2 text-white">
+            <h2 className="font-heading text-2xl sm:text-3xl font-bold mt-2.5 sm:mt-3.5 mb-1.5 sm:mb-2 text-white">
               {s.julukanLokasi}
             </h2>
-            <p className="m-0 text-[#DDE3FF] leading-relaxed text-[15px] whitespace-pre-line">
+            <p className="m-0 text-[#D4DCF5] leading-relaxed text-[15px] whitespace-pre-line">
               {s.alamat}
             </p>
             <a
-              href={s.mapsDirectUrl}
+              href={safeMapsDirect}
               target="_blank"
               rel="noopener noreferrer"
               className="font-heading inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-white text-[#111218] font-medium text-[15px] mt-5 hover:scale-105 transition-transform"
@@ -79,16 +107,30 @@ export const KontakPage: React.FC = () => {
 
           {/* Operating Hours Card */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5, delay: 0.08 }}
-            className="bg-[#11173F] rounded-[28px] p-7 sm:p-8 border border-white/10"
+            variants={staggerItemVariants}
+            className="bg-[#152246] rounded-[22px] sm:rounded-[28px] p-5 sm:p-8 border border-white/10"
           >
-            <span className="font-heading text-xs tracking-[0.22em] uppercase text-[#7F93FF]">
-              Jam operasional
-            </span>
-            <div className="mt-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-heading font-semibold text-xs tracking-[0.22em] uppercase text-[#7F93FF]">
+                Jam operasional
+              </span>
+              <span
+                role="status"
+                aria-live="polite"
+                className="inline-flex items-center gap-2 text-xs text-white/90 bg-white/6 border border-white/10 px-3 py-1 rounded-full"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`w-2 h-2 rounded-full ${
+                    liveStatus.isOpen
+                      ? 'bg-[#4ADE80] animate-pulse-dot'
+                      : 'bg-[#94A3B8]'
+                  }`}
+                />
+                {liveStatus.label}
+              </span>
+            </div>
+            <div className="mt-4">
               {s.jamOperasional.map((item) => {
                 const isToday = item.hari === todayKey;
                 return (
@@ -96,7 +138,7 @@ export const KontakPage: React.FC = () => {
                     key={item.hari}
                     className={`flex justify-between py-2.5 border-b border-white/10 last:border-b-0 text-sm tabular-nums ${
                       isToday
-                        ? 'text-[#7F93FF] font-semibold'
+                        ? 'text-[#D8C2A9] font-semibold'
                         : 'text-[#C9D0FF]'
                     }`}
                   >
@@ -115,96 +157,114 @@ export const KontakPage: React.FC = () => {
 
           {/* Social Media Card (Instagram only, no WhatsApp) */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5, delay: 0.14 }}
-            className="bg-[#11173F] rounded-[28px] p-7 sm:p-8 border border-white/10"
+            variants={staggerItemVariants}
+            className="bg-[#152246] rounded-[22px] sm:rounded-[28px] p-5 sm:p-8 border border-white/10"
           >
-            <span className="font-heading text-xs tracking-[0.22em] uppercase text-[#7F93FF]">
+            <span className="font-heading font-semibold text-xs tracking-[0.22em] uppercase text-[#7F93FF]">
               Media sosial
             </span>
             <div className="mt-4">
-              <div className="font-heading text-[11px] tracking-[0.2em] uppercase text-[#7F93FF]">
+              <div className="font-heading font-semibold text-[11px] tracking-[0.2em] uppercase text-[#D8C2A9]">
                 Instagram
               </div>
               <a
-                href={s.instagramUrl}
+                href={safeIgUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block mt-1.5 text-base text-white hover:text-[#7F93FF] transition-colors"
+                className="inline-block mt-1.5 text-base text-white hover:text-[#D8C2A9] transition-colors"
               >
                 {s.instagram}
               </a>
             </div>
           </motion.div>
-        </div>
+        </motion.div>
 
         {/* Right Google Maps Embed */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.55 }}
-          className="relative rounded-[28px] overflow-hidden min-h-[420px] lg:min-h-[680px] bg-[#11173F] border border-white/10"
+          variants={fadeInVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={REVEAL_VIEWPORT}
+          className="relative rounded-[22px] sm:rounded-[28px] overflow-hidden min-h-[300px] sm:min-h-[420px] lg:min-h-[680px] bg-[#152246] border border-white/10"
         >
           <iframe
             title={`Peta lokasi ${s.namaKedai}`}
-            src={s.mapsEmbedUrl}
-            className="w-full h-full min-h-[420px] lg:min-h-[680px] border-0"
+            src={safeMapsEmbed}
+            className="w-full h-full min-h-[300px] sm:min-h-[420px] lg:min-h-[680px] border-0"
             allowFullScreen
             loading="lazy"
             referrerPolicy="strict-origin-when-cross-origin"
           />
 
-          <div className="absolute left-5 bottom-5 right-5 sm:right-auto bg-white text-[#111218] rounded-[18px] px-5 py-4 shadow-xl pointer-events-none">
-            <b className="font-heading text-base block">{s.namaKedai}</b>
-            <div className="text-[13px] text-[#4a4d5c] mt-1">
-              Buka setiap hari {openHour} – {closeHour}
+          <div className="absolute left-3 bottom-3 right-3 sm:left-5 sm:bottom-5 sm:right-auto bg-white text-[#111218] rounded-[14px] sm:rounded-[18px] px-4 py-3 sm:px-5 sm:py-4 shadow-xl pointer-events-none">
+            <b className="font-heading text-sm sm:text-base block">{s.namaKedai}</b>
+            <div className="text-xs sm:text-[13px] text-[#4a4d5c] mt-0.5 sm:mt-1">
+              Buka setiap hari {openHour} – {closeHour} WIB
             </div>
           </div>
         </motion.div>
       </section>
 
       {/* Instagram Strip */}
-      <section className="max-w-[1280px] mx-auto px-5 sm:px-10 pb-20 sm:pb-24">
-        <div className="flex flex-wrap justify-between items-end gap-4 mb-7">
-          <h2 className="font-heading m-0 text-2xl sm:text-4xl font-bold text-white">
+      <section className="max-w-[1280px] mx-auto px-4 sm:px-10 pb-14 sm:pb-24">
+        <div className="flex flex-wrap justify-between items-end gap-3 mb-5 sm:mb-7">
+          <h2 className="font-heading m-0 text-xl sm:text-4xl font-bold text-white">
             Ikuti{' '}
             <span className="font-editorial font-normal text-[#7F93FF]">
               {s.instagram}
             </span>
           </h2>
           <a
-            href={s.instagramUrl}
+            href={safeIgUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-heading text-sm text-white hover:text-[#7F93FF] transition-colors"
+            className="font-heading text-xs sm:text-sm text-white hover:text-[#D8C2A9] transition-colors"
           >
             Buka Instagram →
           </a>
         </div>
 
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
-          {IG_TILES.map((tile, idx) => (
+        <div className="grid grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5">
+          {db.instagramTiles.map((tile) => (
             <a
-              key={idx}
-              href={s.instagramUrl}
+              key={tile.id}
+              href={sanitizeSafeHttpUrl(tile.url || '') || safeIgUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${tile.label} di Instagram ${s.instagram}`}
               style={{ backgroundColor: tile.bg }}
-              className="aspect-square rounded-[18px] overflow-hidden relative group transition-transform duration-300 hover:-translate-y-1.5 shadow-md flex items-end p-3"
+              className="aspect-square rounded-[20px] overflow-hidden relative group border border-white/10 shadow-md transition-transform duration-300 hover:-translate-y-1.5 flex items-end"
             >
-              <span
-                className={`font-heading text-[10px] tracking-[0.12em] uppercase opacity-75 group-hover:opacity-100 transition-opacity ${
-                  tile.bg === '#2B3FC0' || tile.bg === '#050818'
-                    ? 'text-white'
-                    : 'text-[#111218]'
-                }`}
-              >
-                {tile.label}
-              </span>
+              {tile.foto ? (
+                <>
+                  <img
+                    src={tile.foto}
+                    alt={`${tile.label} — ${s.namaKedai}`}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-108"
+                  />
+                  <div className="relative z-10 w-full bg-gradient-to-t from-[#0E1736]/88 via-[#0E1736]/35 to-transparent p-3 pt-8">
+                    <span className="font-heading text-[10px] tracking-[0.12em] uppercase text-[#F7F1E8] block truncate">
+                      {tile.label}
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <span
+                  className={`font-heading text-[10px] tracking-[0.12em] uppercase p-3 opacity-80 group-hover:opacity-100 transition-opacity ${
+                    tile.bg === '#2B3FC0' ||
+                    tile.bg === '#1B2C57' ||
+                    tile.bg === '#0E1736' ||
+                    tile.bg === '#050818'
+                      ? 'text-white'
+                      : 'text-[#111218]'
+                  }`}
+                >
+                  {tile.label}
+                </span>
+              )}
             </a>
           ))}
         </div>

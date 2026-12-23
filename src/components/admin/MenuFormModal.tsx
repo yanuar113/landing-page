@@ -4,6 +4,7 @@ import { Plus, Upload, X } from 'lucide-react';
 import { Category, MenuItem } from '../../types/kopung';
 import { compressAndCropImage } from '../../utils/formatters';
 import { MenuIllustration } from '../MenuIllustration';
+import { useModalFocusTrap } from '../../hooks/useModalFocusTrap';
 
 interface MenuFormFieldsProps {
   mode: 'create' | 'edit';
@@ -21,7 +22,7 @@ const PASTEL_BACKGROUNDS = [
   { hex: '#FFE0CC', label: 'Peach' },
   { hex: '#D6F2E4', label: 'Mint' },
   { hex: '#FFF3B8', label: 'Kuning' },
-  { hex: '#F3D9D0', label: 'Coklat muda' },
+  { hex: '#F3D9D0', label: 'Cokelat muda' },
   { hex: '#2B3FC0', label: 'Biru Kopung' },
 ];
 
@@ -155,17 +156,19 @@ export const MenuFormFields: React.FC<MenuFormFieldsProps> = ({
               e.target.value = '';
             }}
           />
-          <div
+          <button
+            type="button"
             onClick={() => fileInputRef.current?.click()}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
-              handleFileChange(e.dataTransfer.files?.[0]);
+              void handleFileChange(e.dataTransfer.files?.[0]);
             }}
             style={{ backgroundColor: warnaLatar }}
-            className={`${
+            aria-label={foto ? 'Ganti foto menu' : 'Unggah foto menu'}
+            className={`w-full ${
               mode === 'create' ? 'h-[210px]' : 'h-[140px]'
-            } rounded-2xl overflow-hidden flex items-center justify-center relative cursor-pointer border-2 border-dashed border-[#B8C0EE]/80 hover:border-[#3B54FF] transition-colors group`}
+            } rounded-2xl overflow-hidden flex items-center justify-center relative cursor-pointer border-2 border-dashed border-[#B8C0EE]/80 hover:border-[#3B54FF] focus-visible:outline-2 focus-visible:outline-[#3B54FF] transition-colors group`}
           >
             {foto ? (
               <img
@@ -185,7 +188,7 @@ export const MenuFormFields: React.FC<MenuFormFieldsProps> = ({
                 <span>Tarik foto ke sini atau klik untuk upload</span>
               </div>
             )}
-          </div>
+          </button>
           <div className="flex items-center gap-2 mt-2 text-xs">
             <button
               type="button"
@@ -469,14 +472,8 @@ export const AddMenuModal: React.FC<AddMenuModalProps> = ({
   onClose,
   onError,
 }) => {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  const modalRef = useRef<HTMLDivElement>(null);
+  useModalFocusTrap(open, modalRef, onClose);
 
   return (
     <AnimatePresence>
@@ -492,9 +489,10 @@ export const AddMenuModal: React.FC<AddMenuModalProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#0A0F2E]/72 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#0E1736]/72 backdrop-blur-xs"
           />
           <motion.div
+            ref={modalRef}
             initial={{ opacity: 0, scale: 0.94, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 12 }}

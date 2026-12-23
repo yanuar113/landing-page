@@ -1,9 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { MenuItem } from '../types/kopung';
 import { formatRupiah } from '../utils/formatters';
+import { REVEAL_EASE } from '../utils/motion';
 import { MenuIllustration } from './MenuIllustration';
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
 
 interface MenuDetailModalProps {
   menu: MenuItem | null;
@@ -25,40 +27,7 @@ export const MenuDetailModal: React.FC<MenuDetailModalProps> = ({
   const modalRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    if (!menu) return;
-    const prev = document.activeElement as HTMLElement | null;
-    const timer = window.setTimeout(() => closeBtnRef.current?.focus(), 30);
-
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      }
-      if (e.key === 'Tab' && modalRef.current) {
-        const focusables = modalRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-
-    window.addEventListener('keydown', handleKey);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('keydown', handleKey);
-      prev?.focus?.();
-    };
-  }, [menu, onClose]);
+  useModalFocusTrap(Boolean(menu), modalRef, onClose, closeBtnRef);
 
   const idx = menu ? allMenus.findIndex((m) => m.id === menu.id) : -1;
   const prevMenu =
@@ -70,11 +39,43 @@ export const MenuDetailModal: React.FC<MenuDetailModalProps> = ({
       ? allMenus[(idx + 1) % allMenus.length]
       : null;
 
+  // Prevent background scroll while modal is open
+  useEffect(() => {
+    if (!menu) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [menu]);
+
+  // Allow keyboard left/right navigation between menus
+  useEffect(() => {
+    if (!menu || (!prevMenu && !nextMenu)) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft' && prevMenu) {
+        onSelectMenu(prevMenu);
+      } else if (e.key === 'ArrowRight' && nextMenu) {
+        onSelectMenu(nextMenu);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [menu, prevMenu, nextMenu, onSelectMenu]);
+
+  const categoryNote = menu ? getCategoryNote(menu.kategoriId) : '';
+  const hasPhoto = Boolean(menu?.foto);
+  const fallbackBg = menu?.warnaLatar || '#1B2C57';
+  const isDarkFallback =
+    fallbackBg === '#2B3FC0' ||
+    fallbackBg === '#1B2C57' ||
+    fallbackBg === '#0E1736';
+
   return (
     <AnimatePresence>
       {menu && (
         <div
-          className="fixed inset-0 z-[85] flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+          className="fixed inset-0 z-[85] flex items-end sm:items-center justify-center p-0 sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby="detail-menu-title"
@@ -83,140 +84,197 @@ export const MenuDetailModal: React.FC<MenuDetailModalProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: REVEAL_EASE }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#0A0F2E]/78 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#0E1736]/80 backdrop-blur-xs"
           />
 
           <motion.div
             ref={modalRef}
-            key={menu.id}
-            initial={{ opacity: 0, scale: 0.93, y: 18 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.94, y: 14 }}
-            transition={{ duration: 0.28, ease: [0.2, 0.7, 0.2, 1] }}
-            className="relative z-10 w-full max-w-[940px] bg-white text-[#111218] rounded-[28px] sm:rounded-[32px] overflow-hidden grid grid-cols-1 md:grid-cols-2 shadow-2xl my-auto"
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 18, scale: 0.98 }}
+            transition={{ duration: 0.26, ease: REVEAL_EASE }}
+            className="relative z-10 w-full max-w-[900px] max-h-[90dvh] sm:max-h-[86vh] bg-white text-[#111218] rounded-t-[26px] sm:rounded-[30px] overflow-hidden flex flex-col md:grid md:grid-cols-[1.02fr_1fr] shadow-2xl"
           >
+            {/* Mobile drag handle indicator */}
+            <div
+              aria-hidden="true"
+              className="md:hidden absolute top-2 left-1/2 -translate-x-1/2 z-20 w-10 h-1 rounded-full bg-white/70 shadow-xs pointer-events-none"
+            />
+
+            {/* Close button */}
             <button
               ref={closeBtnRef}
               type="button"
               onClick={onClose}
               aria-label="Tutup detail menu"
-              className="absolute right-4 top-4 sm:right-5 sm:top-5 z-20 w-11 h-11 rounded-full bg-white text-[#111218] shadow-md flex items-center justify-center hover:bg-[#EEF0FB] transition-colors cursor-pointer"
+              className="absolute right-3.5 top-3.5 sm:right-4 sm:top-4 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 backdrop-blur-xs text-[#111218] shadow-md flex items-center justify-center hover:bg-[#EEF0FB] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3B54FF]"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
 
             {/* Left Visual Panel */}
-            <div className="bg-[#2B3FC0] min-h-[280px] sm:min-h-[380px] md:min-h-[520px] flex items-center justify-center relative overflow-hidden p-8">
+            <div
+              style={!hasPhoto ? { backgroundColor: fallbackBg } : undefined}
+              className="relative shrink-0 h-[230px] sm:h-[300px] md:h-auto md:min-h-[480px] w-full bg-[#152246] overflow-hidden flex items-center justify-center"
+            >
               {menu.badge && (
-                <span className="font-heading absolute left-5 top-5 sm:left-6 sm:top-6 z-10 bg-white text-[#111218] text-xs font-bold px-3.5 py-1.5 rounded-full">
+                <span className="font-heading absolute left-4 top-4 z-20 bg-white/95 backdrop-blur-xs text-[#111218] text-[11px] sm:text-xs font-bold px-3 py-1 rounded-full shadow-sm">
                   {menu.badge}
                 </span>
               )}
 
-              {menu.foto ? (
-                <img
-                  src={menu.foto}
-                  alt={menu.nama}
-                  className="w-full h-full max-h-[360px] object-contain rounded-2xl drop-shadow-2xl"
-                />
-              ) : (
-                <div className="animate-kopung-float">
-                  <MenuIllustration
-                    kind={menu.ilustrasi}
-                    categoryId={menu.kategoriId}
-                    onDarkBg={true}
-                    size={280}
-                    className="w-[220px] h-[220px] sm:w-[290px] sm:h-[290px]"
-                  />
-                </div>
-              )}
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={menu.id}
+                  initial={{ opacity: 0, scale: 1.02 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.22, ease: REVEAL_EASE }}
+                  className="w-full h-full flex items-center justify-center"
+                >
+                  {menu.foto ? (
+                    <img
+                      src={menu.foto}
+                      alt={menu.nama}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="scale-[0.85] sm:scale-100">
+                      <MenuIllustration
+                        kind={menu.ilustrasi}
+                        categoryId={menu.kategoriId}
+                        onDarkBg={isDarkFallback}
+                        size={260}
+                        className="w-[190px] h-[190px] sm:w-[250px] sm:h-[250px]"
+                      />
+                    </div>
+                  )}
+                </motion.div>
+              </AnimatePresence>
             </div>
 
             {/* Right Info Panel */}
-            <div className="p-7 sm:p-10 md:p-11 flex flex-col">
-              <span className="font-heading text-xs tracking-[0.22em] uppercase text-[#2B3FC0]">
-                {getCategoryName(menu.kategoriId)}
-              </span>
+            <div className="flex-1 min-h-0 flex flex-col bg-white">
+              {/* Scrollable details */}
+              <div className="flex-1 overflow-y-auto scrollbar-none px-5 pt-5 pb-4 sm:px-8 sm:pt-8 sm:pb-6 md:px-9 md:pt-10">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={menu.id}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.2, ease: REVEAL_EASE }}
+                  >
+                    <div className="flex items-center justify-between gap-2 pr-0 md:pr-9">
+                      <span className="font-heading font-semibold text-[11px] sm:text-xs tracking-[0.2em] uppercase text-[#2B3FC0]">
+                        {getCategoryName(menu.kategoriId)}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#111218] shrink-0">
+                        <span
+                          aria-hidden="true"
+                          className={`w-2 h-2 rounded-full ${
+                            menu.tersedia ? 'bg-[#2FA866]' : 'bg-[#C73030]'
+                          }`}
+                        />
+                        {menu.tersedia ? 'Tersedia' : 'Habis'}
+                      </span>
+                    </div>
 
-              <h2
-                id="detail-menu-title"
-                className="font-heading mt-2.5 mb-1.5 text-3xl sm:text-[44px] font-bold tracking-[-0.02em] leading-tight text-[#111218]"
-              >
-                {menu.nama}
-              </h2>
+                    <h2
+                      id="detail-menu-title"
+                      className="font-heading mt-2 mb-1 text-[26px] sm:text-[34px] lg:text-[38px] font-bold tracking-[-0.02em] leading-[1.12] text-[#111218]"
+                    >
+                      {menu.nama}
+                    </h2>
 
-              <div className="font-heading text-2xl font-bold text-[#2B3FC0] tabular-nums">
-                {formatRupiah(menu.harga)}
+                    <div className="font-heading text-xl sm:text-2xl font-bold text-[#2B3FC0] tabular-nums">
+                      {formatRupiah(menu.harga)}
+                    </div>
+
+                    <p className="text-sm sm:text-[15px] leading-relaxed text-[#4a4d5c] mt-4 mb-0">
+                      {menu.deskripsi}
+                    </p>
+
+                    {menu.varian.length > 0 && (
+                      <div className="mt-5">
+                        <div className="font-heading font-semibold text-[10px] sm:text-[11px] tracking-[0.18em] uppercase text-[#6b7094] mb-2">
+                          Pilihan varian
+                        </div>
+                        <div className="flex gap-1.5 sm:gap-2 flex-wrap">
+                          {menu.varian.map((v) => (
+                            <span
+                              key={v}
+                              className="border border-[#D3D8F3] bg-[#F7F8FD] text-[#2B3FC0] text-xs sm:text-[13px] px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full"
+                            >
+                              {v}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="mt-5 rounded-2xl bg-[#F4F6FD] border border-[#E3E6F7] px-4 py-3 text-xs sm:text-[13px] text-[#4a4d5c] space-y-1">
+                      <div className="font-medium text-[#111218]">
+                        Pesan langsung di kasir
+                      </div>
+                      {categoryNote && <p className="m-0 leading-relaxed">{categoryNote}</p>}
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
               </div>
 
-              <p className="text-[15px] leading-relaxed text-[#4a4d5c] my-5">
-                {menu.deskripsi}
-              </p>
-
-              {menu.varian.length > 0 && (
-                <div className="mb-5">
-                  <div className="font-heading text-[11px] tracking-[0.2em] uppercase text-[#6b7094] mb-2.5">
-                    Pilihan varian
-                  </div>
-                  <div className="flex gap-2 flex-wrap">
-                    {menu.varian.map((v) => (
-                      <span
-                        key={v}
-                        className="border border-[#C9D0F5] text-[#2B3FC0] text-[13px] px-3.5 py-1.5 rounded-full"
-                      >
-                        {v}
+              {/* Pinned Symmetric Prev / Next Navigation */}
+              {(prevMenu || nextMenu) && (
+                <div className="shrink-0 px-4 py-3 sm:px-8 sm:py-4 md:px-9 border-t border-[#E6E9F8] bg-white grid grid-cols-2 gap-2.5 sm:gap-3">
+                  {prevMenu ? (
+                    <button
+                      type="button"
+                      onClick={() => onSelectMenu(prevMenu)}
+                      className="group flex items-center gap-2 rounded-xl border border-[#E3E6F7] px-3 py-2.5 text-left hover:border-[#3B54FF]/40 hover:bg-[#F7F8FD] transition-colors cursor-pointer min-w-0"
+                    >
+                      <ChevronLeft
+                        aria-hidden="true"
+                        className="w-4 h-4 text-[#6b7094] group-hover:text-[#2B3FC0] shrink-0 transition-colors"
+                      />
+                      <span className="min-w-0">
+                        <span className="block text-[10px] uppercase tracking-[0.12em] text-[#6b7094] font-heading">
+                          Sebelumnya
+                        </span>
+                        <span className="block text-xs sm:text-[13px] font-semibold text-[#111218] group-hover:text-[#2B3FC0] truncate font-heading">
+                          {prevMenu.nama}
+                        </span>
                       </span>
-                    ))}
-                  </div>
+                    </button>
+                  ) : (
+                    <div />
+                  )}
+
+                  {nextMenu ? (
+                    <button
+                      type="button"
+                      onClick={() => onSelectMenu(nextMenu)}
+                      className="group flex items-center justify-end gap-2 rounded-xl border border-[#E3E6F7] px-3 py-2.5 text-right hover:border-[#3B54FF]/40 hover:bg-[#F7F8FD] transition-colors cursor-pointer min-w-0"
+                    >
+                      <span className="min-w-0">
+                        <span className="block text-[10px] uppercase tracking-[0.12em] text-[#6b7094] font-heading">
+                          Berikutnya
+                        </span>
+                        <span className="block text-xs sm:text-[13px] font-semibold text-[#111218] group-hover:text-[#2B3FC0] truncate font-heading">
+                          {nextMenu.nama}
+                        </span>
+                      </span>
+                      <ChevronRight
+                        aria-hidden="true"
+                        className="w-4 h-4 text-[#6b7094] group-hover:text-[#2B3FC0] shrink-0 transition-colors"
+                      />
+                    </button>
+                  ) : (
+                    <div />
+                  )}
                 </div>
               )}
-
-              <div className="mt-1 text-sm space-y-1.5">
-                <div className="flex items-center gap-2 font-medium text-[#111218]">
-                  <span
-                    className={`inline-block w-2.5 h-2.5 rounded-full ${
-                      menu.tersedia ? 'bg-[#2FA866]' : 'bg-[#C73030]'
-                    }`}
-                  />
-                  <span>{menu.tersedia ? 'Tersedia' : 'Sedang habis'}</span>
-                </div>
-                {getCategoryNote(menu.kategoriId) && (
-                  <div className="text-[#4a4d5c]">
-                    {getCategoryNote(menu.kategoriId)}
-                  </div>
-                )}
-              </div>
-
-              <div className="mt-auto pt-6 border-t border-[#E3E6F7] flex flex-wrap items-center justify-between gap-3 text-sm font-heading">
-                {prevMenu ? (
-                  <button
-                    type="button"
-                    onClick={() => onSelectMenu(prevMenu)}
-                    className="text-[#111218] hover:text-[#2B3FC0] transition-colors cursor-pointer"
-                  >
-                    ← {prevMenu.nama}
-                  </button>
-                ) : (
-                  <span />
-                )}
-
-                <span className="text-[#6b7094] text-xs sm:text-sm font-normal font-sans">
-                  Pesan langsung di kasir
-                </span>
-
-                {nextMenu ? (
-                  <button
-                    type="button"
-                    onClick={() => onSelectMenu(nextMenu)}
-                    className="text-[#111218] hover:text-[#2B3FC0] transition-colors cursor-pointer"
-                  >
-                    {nextMenu.nama} →
-                  </button>
-                ) : (
-                  <span />
-                )}
-              </div>
             </div>
           </motion.div>
         </div>

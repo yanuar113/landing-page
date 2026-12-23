@@ -2,7 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useKopung } from '../../context/KopungContext';
 import { PageMeta } from '../../components/ui/PageMeta';
 import { ShopSettings } from '../../types/kopung';
-import { sanitizeGoogleMapsSrc } from '../../utils/formatters';
+import {
+  isValidOperatingTime,
+  sanitizeGoogleMapsSrc,
+  sanitizeSafeHttpUrl,
+} from '../../shared/validation';
 import { DEFAULT_MAPS_EMBED_URL } from '../../data/seedData';
 
 type HalamanTab = 'beranda' | 'tentang' | 'kontak' | 'sosial';
@@ -40,24 +44,53 @@ export const AdminHalamanPage: React.FC = () => {
   };
 
   const handleSave = () => {
+    for (const h of draft.jamOperasional) {
+      if (
+        h.buka &&
+        (!isValidOperatingTime(h.jamBuka) || !isValidOperatingTime(h.jamTutup))
+      ) {
+        showToast(
+          `Format jam untuk hari ${h.label} harus HH.MM (contoh: 17.00 atau 23.30).`,
+          'error'
+        );
+        return;
+      }
+    }
+
     const safeMapsUrl = sanitizeGoogleMapsSrc(
       draft.mapsEmbedUrl,
       DEFAULT_MAPS_EMBED_URL
     );
     const cleanedInstagram = draft.instagram.trim() || '@kedai.kopung';
     const handle = cleanedInstagram.replace(/^@/, '');
+    const rawIgUrl = draft.instagramUrl.trim();
+    const safeIgUrl =
+      sanitizeSafeHttpUrl(rawIgUrl) || `https://instagram.com/${handle}`;
+    const safeMapsDirect =
+      sanitizeSafeHttpUrl(draft.mapsDirectUrl.trim()) ||
+      'https://maps.google.com/?q=Kedai+Kopi+Kopung';
 
-    editSettings({
-      ...draft,
-      mapsEmbedUrl: safeMapsUrl,
-      instagram: cleanedInstagram.startsWith('@')
-        ? cleanedInstagram
-        : `@${cleanedInstagram}`,
-      instagramUrl:
-        draft.instagramUrl.trim() || `https://instagram.com/${handle}`,
-    });
-    setDirty(false);
-    showToast('Perubahan halaman & info kedai disimpan', 'success');
+    void (async () => {
+      const res = await editSettings({
+        ...draft,
+        mapsEmbedUrl: safeMapsUrl,
+        mapsDirectUrl: safeMapsDirect,
+        instagram: cleanedInstagram.startsWith('@')
+          ? cleanedInstagram
+          : `@${cleanedInstagram}`,
+        instagramUrl: safeIgUrl,
+      });
+      if (res.ok) {
+        setDirty(false);
+        if (res.warnings && res.warnings.length > 0) {
+          showToast(res.warnings[0], 'info');
+        } else {
+          showToast('Perubahan halaman & info kedai disimpan', 'success');
+        }
+      } else {
+        showToast(res.error || 'Gagal menyimpan perubahan halaman.', 'error');
+      }
+    })();
   };
 
   const handleCancel = () => {
@@ -240,7 +273,7 @@ export const AdminHalamanPage: React.FC = () => {
           </div>
 
           {/* Live Hero Preview */}
-          <div className="bg-[#0A0F2E] text-white rounded-[18px] p-7 flex flex-col">
+          <div className="bg-[#0E1736] text-white rounded-[18px] p-7 flex flex-col">
             <span className="font-heading text-xs tracking-[0.16em] text-[#7F93FF] uppercase">
               Pratinjau langsung
             </span>
@@ -506,7 +539,7 @@ export const AdminHalamanPage: React.FC = () => {
 
       {/* Unsaved Changes Bottom Bar */}
       {dirty && (
-        <div className="sticky bottom-5 mt-7 flex flex-wrap justify-between items-center gap-3 bg-[#0A0F2E] text-white rounded-full py-3 pl-6 pr-3.5 shadow-xl">
+        <div className="sticky bottom-5 mt-7 flex flex-wrap justify-between items-center gap-3 bg-[#0E1736] text-white rounded-full py-3 pl-6 pr-3.5 shadow-xl">
           <span className="text-sm">Ada perubahan yang belum disimpan</span>
           <div className="flex gap-2">
             <button

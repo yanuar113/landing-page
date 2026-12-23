@@ -3,10 +3,13 @@ import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { VisitorNote } from '../types/kopung';
 import { StickyNote } from './StickyNote';
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
 
 interface AllNotesModalProps {
   open: boolean;
   notes: VisitorNote[];
+  reportedIds?: string[];
+  onReport?: (id: string) => void;
   onClose: () => void;
 }
 
@@ -15,6 +18,8 @@ const PAGE_SIZE = 8;
 export const AllNotesModal: React.FC<AllNotesModalProps> = ({
   open,
   notes,
+  reportedIds = [],
+  onReport,
   onClose,
 }) => {
   const [page, setPage] = useState(1);
@@ -26,40 +31,10 @@ export const AllNotesModal: React.FC<AllNotesModalProps> = ({
   const slice = notes.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   useEffect(() => {
-    if (!open) return;
-    setPage(1);
-    const prev = document.activeElement as HTMLElement | null;
-    const timer = window.setTimeout(() => closeRef.current?.focus(), 40);
+    if (open) setPage(1);
+  }, [open]);
 
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      }
-      if (e.key === 'Tab' && modalRef.current) {
-        const focusables = modalRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-
-    window.addEventListener('keydown', handleKey);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('keydown', handleKey);
-      prev?.focus?.();
-    };
-  }, [open, onClose]);
+  useModalFocusTrap(open, modalRef, onClose, closeRef);
 
   return (
     <AnimatePresence>
@@ -75,7 +50,7 @@ export const AllNotesModal: React.FC<AllNotesModalProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#0A0F2E]/78 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#0E1736]/78 backdrop-blur-xs"
           />
 
           <motion.div
@@ -121,6 +96,8 @@ export const AllNotesModal: React.FC<AllNotesModalProps> = ({
                       note={note}
                       delayIndex={idx}
                       compact
+                      onReport={onReport ? () => onReport(note.id) : undefined}
+                      reportDisabled={reportedIds.includes(note.id)}
                     />
                   ))}
                 </div>

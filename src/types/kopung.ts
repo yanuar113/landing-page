@@ -1,19 +1,18 @@
-export type NoteColor = '#FFF3B8' | '#D9E6FF' | '#D6F2E4' | '#FFE0CC';
+import type {
+  AboutPhotoSlotKey,
+  DayKey,
+  LogoColorMode,
+  NoteColor,
+  NoteStatus,
+} from '../shared/validation.ts';
 
-export type LogoColorMode = 'asli' | 'krem' | 'putih';
-
-export type NoteStatus = 'baru' | 'terbit' | 'dilaporkan' | 'disembunyikan';
-
-export type AboutPhotoSlotKey = 'suasana' | 'racikan' | 'interior' | 'tim';
-
-export type DayKey =
-  | 'senin'
-  | 'selasa'
-  | 'rabu'
-  | 'kamis'
-  | 'jumat'
-  | 'sabtu'
-  | 'minggu';
+export type {
+  AboutPhotoSlotKey,
+  DayKey,
+  LogoColorMode,
+  NoteColor,
+  NoteStatus,
+};
 
 export interface OperatingHour {
   hari: DayKey;
@@ -61,7 +60,7 @@ export interface AboutPhoto {
   slot: AboutPhotoSlotKey;
   judul: string;
   posisiLabel: string;
-  foto: string; // base64 or empty
+  foto: string; // base64, URL, or empty
   alt: string;
   fileName?: string;
   fileSizeText?: string;
@@ -76,6 +75,7 @@ export interface VisitorNote {
   status: NoteStatus;
   createdAt: string; // ISO string
   rotasi: number;
+  reportCount?: number;
 }
 
 export interface ShopSettings {
@@ -106,11 +106,21 @@ export interface ShopSettings {
   tentangParagraf1: string;
   tentangParagraf2: string;
   jamOperasional: OperatingHour[];
-  logoCustom: string; // base64 or SVG string; empty means default Kopung SVG
+  logoCustom: string; // sanitized SVG or raster data URL; empty means default Kopung PNG
   logoType: 'default' | 'svg' | 'image';
   logoColorMode: LogoColorMode;
   useLogoAsFavicon: boolean;
-  adminPassword: string;
+  commentAutoApprove: boolean;
+}
+
+export interface InstagramTile {
+  id: string;
+  label: string;
+  foto: string; // URL, base64, or empty string
+  bg: string;
+  url?: string;
+  fileName?: string;
+  fileSizeText?: string;
 }
 
 export interface KopungDatabase {
@@ -118,7 +128,44 @@ export interface KopungDatabase {
   categories: Category[];
   menus: MenuItem[];
   aboutPhotos: AboutPhoto[];
+  instagramTiles: InstagramTile[];
   notes: VisitorNote[];
+  mediaVersion?: number;
+}
+
+export interface SecurityStatusSummary {
+  turnstileEnabled: boolean;
+  envPasswordOverride: boolean;
+  storageMode: 'atomic-file';
+  activeSessions: number;
+  commentAutoApprove: boolean;
+}
+
+export interface PublicBootstrapResponse {
+  settings: ShopSettings;
+  categories: Category[];
+  menus: MenuItem[];
+  aboutPhotos: AboutPhoto[];
+  instagramTiles: InstagramTile[];
+  notes: VisitorNote[];
+  turnstileSiteKey: string | null;
+}
+
+export interface AdminBootstrapResponse {
+  settings: ShopSettings;
+  categories: Category[];
+  menus: MenuItem[];
+  aboutPhotos: AboutPhoto[];
+  instagramTiles: InstagramTile[];
+  notes: VisitorNote[];
+  security: SecurityStatusSummary;
+}
+
+export interface AuthStatusResponse {
+  setupRequired: boolean;
+  envOverride: boolean;
+  authenticated: boolean;
+  expiresAt?: number;
 }
 
 export type ToastType = 'success' | 'error' | 'info' | 'deleted';

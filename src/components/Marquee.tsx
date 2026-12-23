@@ -13,12 +13,12 @@ export const Marquee: React.FC = () => {
       : 'AMERICANO ✦ CAFE LATTE ✦ KOPI SUSU ✦ MATCHA LATTE ✦ ';
 
   return (
-    <div className="w-full overflow-hidden py-3">
+    <div className="w-full overflow-hidden py-2 sm:py-3">
       <div
         aria-label="Daftar menu Kopung"
-        className="bg-[#3B54FF] py-4 sm:py-5 overflow-hidden whitespace-nowrap -rotate-1.5 -mx-6 shadow-lg"
+        className="bg-[#3B54FF] py-2.5 sm:py-5 overflow-hidden whitespace-nowrap -rotate-1.5 -mx-6 shadow-lg"
       >
-        <div className="animate-kopung-marquee font-heading text-xl sm:text-[28px] font-bold tracking-[0.08em] text-white">
+        <div className="animate-kopung-marquee font-heading text-base sm:text-[28px] font-bold tracking-[0.08em] text-white">
           <span className="pr-2">{trackText}</span>
           <span className="pr-2" aria-hidden="true">
             {trackText}

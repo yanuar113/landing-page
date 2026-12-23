@@ -3,15 +3,16 @@ import { Outlet } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
+import { REVEAL_EASE } from '../utils/motion';
 
 export const PublicLayout: React.FC = () => {
   return (
-    <div className="min-h-screen bg-[#0A0F2E] text-white flex flex-col overflow-x-clip">
+    <div className="min-h-screen bg-[#0E1736] text-white flex flex-col overflow-x-clip">
       <Navbar />
       <motion.main
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, ease: [0.2, 0.7, 0.2, 1] }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.25, ease: REVEAL_EASE }}
         className="flex-1"
       >
         <Outlet />

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Image as ImageIcon, Upload } from 'lucide-react';
 import { AboutPhoto } from '../../types/kopung';
 import { compressAndCropImage, formatBytes } from '../../utils/formatters';
@@ -27,8 +27,26 @@ export const PhotoSlot: React.FC<PhotoSlotProps> = ({
     null
   );
   const [uploadingFileName, setUploadingFileName] = useState('');
+  const [altDraft, setAltDraft] = useState(slotData.alt);
   const cancelledRef = useRef(false);
+  const timersRef = useRef<number[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setAltDraft(slotData.alt);
+  }, [slotData.alt]);
+
+  const clearTimers = () => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+  };
+
+  useEffect(() => {
+    return () => {
+      cancelledRef.current = true;
+      clearTimers();
+    };
+  }, []);
 
   const processFile = async (file?: File) => {
     if (!file) return;
@@ -42,13 +60,16 @@ export const PhotoSlot: React.FC<PhotoSlotProps> = ({
       return;
     }
 
+    clearTimers();
     cancelledRef.current = false;
     setUploadingFileName(file.name);
     setUploadingProgress(24);
 
-    const timer1 = window.setTimeout(() => {
-      if (!cancelledRef.current) setUploadingProgress(64);
-    }, 180);
+    timersRef.current.push(
+      window.setTimeout(() => {
+        if (!cancelledRef.current) setUploadingProgress(64);
+      }, 180)
+    );
 
     try {
       const croppedDataUrl = await compressAndCropImage(file, {
@@ -57,21 +78,25 @@ export const PhotoSlot: React.FC<PhotoSlotProps> = ({
         quality: 0.82,
       });
 
-      window.setTimeout(() => {
-        window.clearTimeout(timer1);
-        if (cancelledRef.current) return;
-        setUploadingProgress(100);
+      timersRef.current.push(
         window.setTimeout(() => {
-          setUploadingProgress(null);
-          onUploadComplete({
-            foto: croppedDataUrl,
-            fileName: file.name,
-            fileSizeText: formatBytes(file.size),
-          });
-        }, 160);
-      }, 320);
+          if (cancelledRef.current) return;
+          setUploadingProgress(100);
+          timersRef.current.push(
+            window.setTimeout(() => {
+              if (cancelledRef.current) return;
+              setUploadingProgress(null);
+              onUploadComplete({
+                foto: croppedDataUrl,
+                fileName: file.name,
+                fileSizeText: formatBytes(file.size),
+              });
+            }, 160)
+          );
+        }, 320)
+      );
     } catch (err) {
-      window.clearTimeout(timer1);
+      clearTimers();
       setUploadingProgress(null);
       onError(err instanceof Error ? err.message : 'Gagal memproses foto.');
     }
@@ -79,6 +104,7 @@ export const PhotoSlot: React.FC<PhotoSlotProps> = ({
 
   const handleCancelUpload = () => {
     cancelledRef.current = true;
+    clearTimers();
     setUploadingProgress(null);
   };
 
@@ -137,7 +163,7 @@ export const PhotoSlot: React.FC<PhotoSlotProps> = ({
               alt={slotData.alt || slotData.judul}
               className="w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-[#0A0F2E]/35 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-end p-3">
+            <div className="absolute inset-0 bg-[#0E1736]/35 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-end p-3">
               <div className="font-heading flex gap-2 text-xs">
                 <button
                   type="button"
@@ -207,8 +233,13 @@ export const PhotoSlot: React.FC<PhotoSlotProps> = ({
       <input
         id={`alt-${slotData.slot}`}
         type="text"
-        value={slotData.alt}
-        onChange={(e) => onAltChange(e.target.value)}
+        value={altDraft}
+        onChange={(e) => setAltDraft(e.target.value)}
+        onBlur={() => {
+          if (altDraft !== slotData.alt) {
+            onAltChange(altDraft);
+          }
+        }}
         placeholder={`Deskripsi ${slotData.judul.toLowerCase()}...`}
         className="w-full px-3.5 py-2.5 border border-[#D3D8F3] rounded-xl text-sm bg-white text-[#111218] focus:outline-none focus:border-[#3B54FF]"
       />

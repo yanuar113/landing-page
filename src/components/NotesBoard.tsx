@@ -1,15 +1,26 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useKopung } from '../context/KopungContext';
 import { StickyNote } from './StickyNote';
-import { WriteNoteModal } from './WriteNoteModal';
-import { AllNotesModal } from './AllNotesModal';
+import {
+  REVEAL_VIEWPORT,
+  fadeUpVariants,
+  notesSwapVariants,
+} from '../utils/motion';
+
+const WriteNoteModal = React.lazy(() =>
+  import('./WriteNoteModal').then((m) => ({ default: m.WriteNoteModal }))
+);
+const AllNotesModal = React.lazy(() =>
+  import('./AllNotesModal').then((m) => ({ default: m.AllNotesModal }))
+);
 
 export const NotesBoard: React.FC = () => {
-  const { visiblePublicNotes } = useKopung();
+  const { visiblePublicNotes, reportVisitorNote, showToast } = useKopung();
   const [offset, setOffset] = useState(0);
   const [writeOpen, setWriteOpen] = useState(false);
   const [allOpen, setAllOpen] = useState(false);
+  const [reportedIds, setReportedIds] = useState<string[]>([]);
 
   const displayedNotes = useMemo(() => {
     if (visiblePublicNotes.length === 0) return [];
@@ -27,23 +38,39 @@ export const NotesBoard: React.FC = () => {
     setOffset((prev) => (prev + 3) % visiblePublicNotes.length);
   };
 
+  const handleReport = async (id: string) => {
+    if (reportedIds.includes(id)) return;
+    const res = await reportVisitorNote(id);
+    if (res.ok) {
+      setReportedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+      showToast(
+        res.alreadyReported
+          ? 'Catatan ini sudah pernah kamu laporkan.'
+          : 'Terima kasih, laporan catatan akan ditinjau admin.',
+        'info'
+      );
+    } else {
+      showToast(res.error || 'Gagal mengirim laporan catatan.', 'error');
+    }
+  };
+
   return (
-    <section className="max-w-[1280px] mx-auto px-5 sm:px-10 py-20 sm:py-28 bg-[#0A0F2E]">
+    <section className="max-w-[1280px] mx-auto px-4 sm:px-10 py-12 sm:py-28 bg-[#0E1736]">
       <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.6 }}
-        className="flex flex-wrap items-end justify-between gap-4 mb-12"
+        variants={fadeUpVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={REVEAL_VIEWPORT}
+        className="flex flex-wrap items-end justify-between gap-3 sm:gap-4 mb-7 sm:mb-12"
       >
         <div>
-          <span className="font-heading text-xs tracking-[0.22em] uppercase text-[#7F93FF]">
-            Catatan dari Pengunjung
+          <span className="font-heading font-semibold text-[11px] sm:text-xs tracking-[0.2em] sm:tracking-[0.22em] uppercase text-[#7F93FF]">
+            Papan Catatan
           </span>
-          <h2 className="font-heading mt-3 mb-0 text-3xl sm:text-5xl font-bold tracking-[-0.02em] text-white">
-            Tinggalkan{' '}
+          <h2 className="font-heading mt-2 sm:mt-3 mb-0 text-[26px] sm:text-5xl font-bold tracking-[-0.02em] text-white">
+            Kesan dari{' '}
             <span className="font-editorial font-normal text-[#7F93FF]">
-              jejakmu.
+              pengunjung.
             </span>
           </h2>
         </div>
@@ -51,39 +78,44 @@ export const NotesBoard: React.FC = () => {
         <button
           type="button"
           onClick={() => setWriteOpen(true)}
-          className="font-heading px-7 py-3.5 rounded-full bg-[#3B54FF] text-white font-medium text-[15px] hover:scale-105 transition-transform cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7F93FF]"
+          className="font-heading px-4 py-2.5 sm:px-7 sm:py-3.5 rounded-full bg-[#3B54FF] text-white font-medium text-xs sm:text-[15px] hover:scale-105 transition-transform cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7F93FF]"
         >
           + Tulis catatan
         </button>
       </motion.div>
 
       {displayedNotes.length === 0 ? (
-        <div className="bg-[#11173F] rounded-3xl p-10 text-center text-[#AAB0D6]">
-          Belum ada catatan. Jadilah yang pertama menulis catatan untuk Kopung!
+        <div className="bg-[#1B2C57] rounded-3xl p-10 text-center text-[#C2CBE8] border border-white/10">
+          Belum ada catatan yang tampil. Tulis pesan singkatmu untuk Kopung.
         </div>
       ) : (
         <AnimatePresence mode="wait">
           <motion.div
             key={offset + '-' + displayedNotes[0]?.id}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.3 }}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7"
+            variants={notesSwapVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-7"
           >
             {displayedNotes.map((note, idx) => (
               <div
                 key={note.id}
-                className={idx >= 4 ? 'hidden sm:block' : 'block'}
+                className={idx >= 4 ? 'hidden sm:block h-full' : 'block h-full'}
               >
-                <StickyNote note={note} delayIndex={idx} />
+                <StickyNote
+                  note={note}
+                  delayIndex={idx}
+                  onReport={() => void handleReport(note.id)}
+                  reportDisabled={reportedIds.includes(note.id)}
+                />
               </div>
             ))}
           </motion.div>
         </AnimatePresence>
       )}
 
-      <div className="font-heading flex flex-wrap items-center gap-7 mt-10 text-sm text-white">
+      <div className="font-heading flex flex-wrap items-center gap-5 sm:gap-7 mt-7 sm:mt-10 text-xs sm:text-sm text-white">
         {visiblePublicNotes.length > 4 && (
           <button
             type="button"
@@ -102,17 +134,27 @@ export const NotesBoard: React.FC = () => {
         </button>
       </div>
 
-      <WriteNoteModal
-        open={writeOpen}
-        onClose={() => setWriteOpen(false)}
-        onCreated={() => setOffset(0)}
-      />
+      {writeOpen && (
+        <Suspense fallback={null}>
+          <WriteNoteModal
+            open={writeOpen}
+            onClose={() => setWriteOpen(false)}
+            onCreated={() => setOffset(0)}
+          />
+        </Suspense>
+      )}
 
-      <AllNotesModal
-        open={allOpen}
-        notes={visiblePublicNotes}
-        onClose={() => setAllOpen(false)}
-      />
+      {allOpen && (
+        <Suspense fallback={null}>
+          <AllNotesModal
+            open={allOpen}
+            notes={visiblePublicNotes}
+            reportedIds={reportedIds}
+            onReport={(id) => void handleReport(id)}
+            onClose={() => setAllOpen(false)}
+          />
+        </Suspense>
+      )}
     </section>
   );
 };

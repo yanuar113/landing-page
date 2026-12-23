@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useKopung } from '../../context/KopungContext';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
@@ -6,26 +6,36 @@ import { PageMeta } from '../../components/ui/PageMeta';
 import { NoteStatus, VisitorNote } from '../../types/kopung';
 import { formatRelativeTimeId } from '../../utils/formatters';
 
-type FilterKind = 'semua' | 'baru' | 'dilaporkan' | 'disembunyikan';
+type FilterKind =
+  | 'semua'
+  | 'pending'
+  | 'approved'
+  | 'reported'
+  | 'rejected'
+  | 'hidden';
 
 const PAGE_SIZE = 8;
 
 export const AdminCatatanPage: React.FC = () => {
-  const { db, setNoteStatus, removeNote, showToast } = useKopung();
+  const { db, setNoteStatus, bulkModerateNotes, removeNote, showToast } =
+    useKopung();
 
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<FilterKind>('semua');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [page, setPage] = useState(1);
   const [deletingNote, setDeletingNote] = useState<VisitorNote | null>(null);
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   const counts = useMemo(
     () => ({
       semua: db.notes.length,
-      baru: db.notes.filter((n) => n.status === 'baru').length,
-      dilaporkan: db.notes.filter((n) => n.status === 'dilaporkan').length,
-      disembunyikan: db.notes.filter((n) => n.status === 'disembunyikan')
-        .length,
+      pending: db.notes.filter((n) => n.status === 'pending').length,
+      approved: db.notes.filter((n) => n.status === 'approved').length,
+      reported: db.notes.filter((n) => n.status === 'reported').length,
+      rejected: db.notes.filter((n) => n.status === 'rejected').length,
+      hidden: db.notes.filter((n) => n.status === 'hidden').length,
     }),
     [db.notes]
   );
@@ -41,6 +51,15 @@ export const AdminCatatanPage: React.FC = () => {
       return matchFilter && matchSearch;
     });
   }, [db.notes, filter, search]);
+
+  // Prune stale selectedIds whenever underlying notes, filter, or search changes
+  useEffect(() => {
+    const validIds = new Set(filteredNotes.map((n) => n.id));
+    setSelectedIds((prev) => {
+      const next = prev.filter((id) => validIds.has(id));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [filteredNotes]);
 
   const totalPages = Math.max(1, Math.ceil(filteredNotes.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -72,69 +91,102 @@ export const AdminCatatanPage: React.FC = () => {
     );
   };
 
-  const handleBulkHide = () => {
-    selectedIds.forEach((id) => setNoteStatus(id, 'disembunyikan'));
-    showToast(`${selectedIds.length} catatan disembunyikan`, 'success');
-    setSelectedIds([]);
+  const handleBulkAction = async (
+    action: NoteStatus | 'delete',
+    successText: string,
+    toastType: 'success' | 'deleted' = 'success'
+  ) => {
+    if (selectedIds.length === 0 || busy) return;
+    setBusy(true);
+    const res = await bulkModerateNotes(selectedIds, action);
+    setBusy(false);
+    if (res.ok) {
+      showToast(`${res.data ?? selectedIds.length} ${successText}`, toastType);
+      setSelectedIds([]);
+    } else {
+      showToast(res.error || 'Gagal memproses tindakan massal.', 'error');
+    }
   };
 
-  const handleBulkDelete = () => {
-    selectedIds.forEach((id) => removeNote(id));
-    showToast(`${selectedIds.length} catatan dihapus`, 'deleted');
-    setSelectedIds([]);
+  const handleSingleStatus = async (
+    note: VisitorNote,
+    nextStatus: NoteStatus,
+    message: string
+  ) => {
+    if (busy) return;
+    setBusy(true);
+    const res = await setNoteStatus(note.id, nextStatus);
+    setBusy(false);
+    if (res.ok) {
+      showToast(message, 'success');
+    } else {
+      showToast(res.error || 'Gagal memperbarui status catatan.', 'error');
+    }
   };
 
-  const statusBadge = (status: NoteStatus) => {
-    if (status === 'baru') {
+  const statusBadge = (note: VisitorNote) => {
+    if (note.status === 'pending') {
+      return (
+        <span className="bg-[#FFF3B8] text-[#111218] text-[11px] font-sans font-medium px-2.5 py-0.5 rounded-full">
+          Menunggu
+        </span>
+      );
+    }
+    if (note.status === 'approved') {
       return (
         <span className="bg-[#D6F2E4] text-[#111218] text-[11px] font-sans font-medium px-2.5 py-0.5 rounded-full">
-          Baru
+          Disetujui
         </span>
       );
     }
-    if (status === 'dilaporkan') {
+    if (note.status === 'reported') {
       return (
-        <span className="bg-[#FFD9D9] text-[#8a1f1f] text-[11px] font-sans font-medium px-2.5 py-0.5 rounded-full">
-          Dilaporkan
+        <span className="bg-[#FFD9D9] text-[#8a1f1f] text-[11px] font-sans font-medium px-2.5 py-0.5 rounded-full tabular-nums">
+          Dilaporkan{note.reportCount ? ` (${note.reportCount})` : ''}
         </span>
       );
     }
-    if (status === 'disembunyikan') {
+    if (note.status === 'rejected') {
       return (
-        <span className="bg-[#C9CDE6] text-[#111218] text-[11px] font-sans font-medium px-2.5 py-0.5 rounded-full">
-          Disembunyikan
+        <span className="bg-[#FFE3E3] text-[#C73030] text-[11px] font-sans font-medium px-2.5 py-0.5 rounded-full">
+          Ditolak
         </span>
       );
     }
-    return null;
+    return (
+      <span className="bg-[#C9CDE6] text-[#111218] text-[11px] font-sans font-medium px-2.5 py-0.5 rounded-full">
+        Disembunyikan
+      </span>
+    );
   };
 
   const filterTabs: { id: FilterKind; label: string; count: number }[] = [
     { id: 'semua', label: 'Semua', count: counts.semua },
-    { id: 'baru', label: 'Baru', count: counts.baru },
-    { id: 'dilaporkan', label: 'Dilaporkan', count: counts.dilaporkan },
-    { id: 'disembunyikan', label: 'Disembunyikan', count: counts.disembunyikan },
+    { id: 'pending', label: 'Menunggu', count: counts.pending },
+    { id: 'approved', label: 'Disetujui', count: counts.approved },
+    { id: 'reported', label: 'Dilaporkan', count: counts.reported },
+    { id: 'rejected', label: 'Ditolak', count: counts.rejected },
+    { id: 'hidden', label: 'Disembunyikan', count: counts.hidden },
   ];
 
   return (
     <>
-      <PageMeta
-        title={`Moderasi Catatan — Admin ${db.settings.namaKedai}`}
-      />
+      <PageMeta title={`Moderasi Catatan — Admin ${db.settings.namaKedai}`} />
 
       <div className="mb-7">
         <h1 className="font-heading m-0 text-3xl sm:text-[32px] font-bold tracking-[-0.02em] text-[#111218]">
           Moderasi Catatan
         </h1>
         <p className="mt-1.5 mb-0 text-sm text-[#6b7094]">
-          Catatan baru muncul otomatis di website. Hapus atau sembunyikan yang
-          tidak pantas.
+          {db.settings.commentAutoApprove
+            ? 'Mode tayang otomatis aktif: catatan baru langsung muncul. Tinjau catatan yang dilaporkan atau tidak pantas.'
+            : 'Mode moderasi aktif: catatan baru masuk antrean Menunggu dan baru tayang setelah disetujui.'}
         </p>
       </div>
 
       {/* Search, Filter Tabs, Select All */}
       <div className="flex flex-wrap items-center gap-3 mb-5">
-        <div className="relative w-full sm:w-[250px]">
+        <div className="relative w-full sm:w-[240px]">
           <Search
             aria-hidden="true"
             className="w-4 h-4 text-[#6b7094] absolute left-3.5 top-1/2 -translate-y-1/2"
@@ -163,7 +215,7 @@ export const AdminCatatanPage: React.FC = () => {
                   setFilter(t.id);
                   setPage(1);
                 }}
-                className={`px-4 py-2.5 rounded-full tabular-nums transition-colors cursor-pointer ${
+                className={`px-3.5 py-2 rounded-full tabular-nums transition-colors cursor-pointer ${
                   on
                     ? 'bg-[#111218] text-white font-medium'
                     : 'border border-[#111218] text-[#111218] hover:bg-[#111218]/5'
@@ -190,18 +242,32 @@ export const AdminCatatanPage: React.FC = () => {
           <span className="text-sm font-medium text-[#111218] tabular-nums">
             {selectedIds.length} catatan dipilih
           </span>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={handleBulkHide}
-              className="font-heading px-4 py-1.5 rounded-full border border-[#D3D8F3] text-xs font-medium hover:bg-[#F6F7FE] cursor-pointer"
+              disabled={busy}
+              onClick={() =>
+                void handleBulkAction('approved', 'catatan disetujui')
+              }
+              className="font-heading px-4 py-1.5 rounded-full bg-[#1B2C57] text-white text-xs font-medium disabled:opacity-50 cursor-pointer"
+            >
+              Setujui pilihan
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() =>
+                void handleBulkAction('hidden', 'catatan disembunyikan')
+              }
+              className="font-heading px-4 py-1.5 rounded-full border border-[#D3D8F3] text-xs font-medium hover:bg-[#F6F7FE] disabled:opacity-50 cursor-pointer"
             >
               Sembunyikan pilihan
             </button>
             <button
               type="button"
-              onClick={handleBulkDelete}
-              className="font-heading px-4 py-1.5 rounded-full bg-[#C73030] text-white text-xs font-medium cursor-pointer"
+              disabled={busy}
+              onClick={() => setBulkDeleteOpen(true)}
+              className="font-heading px-4 py-1.5 rounded-full bg-[#C73030] text-white text-xs font-medium disabled:opacity-50 cursor-pointer"
             >
               Hapus pilihan
             </button>
@@ -217,15 +283,16 @@ export const AdminCatatanPage: React.FC = () => {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {paginatedNotes.map((note) => {
-            const isHidden = note.status === 'disembunyikan';
+            const isMuted =
+              note.status === 'hidden' || note.status === 'rejected';
             const isSelected = selectedIds.includes(note.id);
 
             return (
               <div
                 key={note.id}
                 style={{ backgroundColor: note.warna }}
-                className={`group relative p-5 rounded-[6px] min-h-[168px] flex flex-col justify-between shadow-[0_8px_18px_rgba(17,18,24,0.12)] transition-all duration-200 hover:-translate-y-1 ${
-                  isHidden ? 'opacity-50' : 'opacity-100'
+                className={`group relative p-5 rounded-[6px] min-h-[178px] flex flex-col justify-between shadow-[0_8px_18px_rgba(17,18,24,0.12)] transition-all duration-200 hover:-translate-y-1 ${
+                  isMuted ? 'opacity-60' : 'opacity-100'
                 } ${
                   isSelected
                     ? 'outline-2 outline-[#3B54FF] outline-offset-2'
@@ -240,7 +307,7 @@ export const AdminCatatanPage: React.FC = () => {
                     aria-label={`Pilih catatan dari ${note.nama}`}
                     className="w-4 h-4 accent-[#3B54FF] cursor-pointer mt-1"
                   />
-                  {statusBadge(note.status)}
+                  {statusBadge(note)}
                 </div>
 
                 <div className="font-handwriting text-[22px] leading-[1.2] text-[#111218] my-2 break-words">
@@ -251,30 +318,61 @@ export const AdminCatatanPage: React.FC = () => {
                   {note.nama} · {formatRelativeTimeId(note.createdAt)}
                 </small>
 
-                {/* Hover / Focus Actions */}
-                <div className="mt-3 pt-2 flex gap-1.5 font-heading text-xs sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity">
+                {/* Moderation Actions */}
+                <div className="mt-3 pt-2 flex flex-wrap gap-1.5 font-heading text-xs">
+                  {note.status !== 'approved' && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() =>
+                        void handleSingleStatus(
+                          note,
+                          'approved',
+                          'Catatan disetujui dan tayang'
+                        )
+                      }
+                      className="bg-[#1B2C57] text-white px-2.5 py-1.5 rounded-full shadow-sm hover:scale-105 transition-transform disabled:opacity-50 cursor-pointer"
+                    >
+                      Setujui
+                    </button>
+                  )}
+                  {note.status === 'pending' && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() =>
+                        void handleSingleStatus(
+                          note,
+                          'rejected',
+                          'Catatan ditolak'
+                        )
+                      }
+                      className="bg-white text-[#C73030] px-2.5 py-1.5 rounded-full shadow-sm hover:scale-105 transition-transform disabled:opacity-50 cursor-pointer"
+                    >
+                      Tolak
+                    </button>
+                  )}
+                  {note.status !== 'hidden' && note.status !== 'pending' && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() =>
+                        void handleSingleStatus(
+                          note,
+                          'hidden',
+                          'Catatan disembunyikan'
+                        )
+                      }
+                      className="bg-white text-[#111218] px-2.5 py-1.5 rounded-full shadow-sm hover:scale-105 transition-transform disabled:opacity-50 cursor-pointer"
+                    >
+                      Sembunyikan
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={() => {
-                      const nextStatus: NoteStatus = isHidden
-                        ? 'terbit'
-                        : 'disembunyikan';
-                      setNoteStatus(note.id, nextStatus);
-                      showToast(
-                        isHidden
-                          ? 'Catatan ditampilkan kembali'
-                          : 'Catatan disembunyikan',
-                        'success'
-                      );
-                    }}
-                    className="bg-white text-[#111218] px-3 py-1.5 rounded-full shadow-sm hover:scale-105 transition-transform cursor-pointer"
-                  >
-                    {isHidden ? 'Tampilkan' : 'Sembunyikan'}
-                  </button>
-                  <button
-                    type="button"
+                    disabled={busy}
                     onClick={() => setDeletingNote(note)}
-                    className="bg-[#C73030] text-white px-3 py-1.5 rounded-full hover:scale-105 transition-transform cursor-pointer"
+                    className="bg-[#C73030] text-white px-2.5 py-1.5 rounded-full hover:scale-105 transition-transform disabled:opacity-50 cursor-pointer"
                   >
                     Hapus
                   </button>
@@ -323,7 +421,7 @@ export const AdminCatatanPage: React.FC = () => {
         </div>
       )}
 
-      {/* Delete Note ConfirmDialog */}
+      {/* Delete Single Note ConfirmDialog */}
       <ConfirmDialog
         open={Boolean(deletingNote)}
         title="Hapus catatan ini?"
@@ -337,13 +435,35 @@ export const AdminCatatanPage: React.FC = () => {
         variant="danger"
         icon="trash"
         onConfirm={() => {
-          if (deletingNote) {
-            removeNote(deletingNote.id);
-            showToast('Catatan dihapus', 'deleted');
-          }
+          const target = deletingNote;
           setDeletingNote(null);
+          if (!target) return;
+          void (async () => {
+            const res = await removeNote(target.id);
+            if (res.ok) {
+              showToast('Catatan dihapus', 'deleted');
+            } else {
+              showToast(res.error || 'Gagal menghapus catatan.', 'error');
+            }
+          })();
         }}
         onCancel={() => setDeletingNote(null)}
+      />
+
+      {/* Bulk Delete ConfirmDialog */}
+      <ConfirmDialog
+        open={bulkDeleteOpen}
+        title={`Hapus ${selectedIds.length} catatan?`}
+        description="Semua catatan yang dipilih akan dihapus permanen dari database server."
+        confirmLabel="Hapus semua"
+        cancelLabel="Batal"
+        variant="danger"
+        icon="trash"
+        onConfirm={() => {
+          setBulkDeleteOpen(false);
+          void handleBulkAction('delete', 'catatan dihapus', 'deleted');
+        }}
+        onCancel={() => setBulkDeleteOpen(false)}
       />
     </>
   );
