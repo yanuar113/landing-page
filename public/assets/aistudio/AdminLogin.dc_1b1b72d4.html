@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Masuk Admin</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Inter',sans-serif;background:#EEF0FB;color:#111218}
+a{color:inherit;text-decoration:none}
+.sg{font-family:'Space Grotesk',sans-serif}
+.nv{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;font-size:14px;color:#AAB0D6;transition:background .25s,color .25s}
+.nv:hover{background:rgba(255,255,255,.08);color:#fff}
+.on{background:#3B54FF;color:#fff}
+.tr{display:grid;grid-template-columns:56px 1.4fr .9fr .8fr .7fr 90px;gap:16px;align-items:center;padding:14px 20px;border-bottom:1px solid #E3E6F7;font-size:14px;transition:background .25s}
+.tr:hover{background:#F6F7FE}
+.th{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#6b7094;background:#F6F7FE}
+.th:hover{background:#F6F7FE}
+.im{width:44px;height:44px;border-radius:10px;background:#D9E0FF}
+.bd{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px}
+.tg{width:38px;height:22px;border-radius:99px;background:#3B54FF;position:relative;display:inline-block}
+.tg::after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.off{background:#C9CDE6}.off::after{right:auto;left:3px}
+.fd{display:block;font-size:12px;color:#6b7094;margin:16px 0 6px}
+.in{width:100%;box-sizing:border-box;padding:11px 14px;border:1px solid #D3D8F3;border-radius:10px;font:14px 'Inter',sans-serif;background:#fff}
+.bt{display:inline-block;padding:11px 20px;border-radius:99px;font-size:14px;font-weight:500;transition:transform .25s}
+.bt:hover{transform:scale(1.04)}
+@keyframes sl{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes tst{0%{opacity:0;transform:translateY(20px)}12%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(20px)}}
+.nt{padding:18px;font-family:Caveat,cursive;font-size:21px;line-height:1.2;border-radius:6px;box-shadow:0 8px 18px rgba(17,18,24,.12);color:#111218;position:relative;transition:transform .3s}.nt:hover{transform:translateY(-4px)}.nt small{display:block;margin-top:12px;font:12px Inter,sans-serif;color:#4a4d5c}.pop{animation:pp .5s cubic-bezier(.2,.7,.2,1) both}@keyframes pp{from{opacity:0;transform:scale(.94) translateY(14px)}to{opacity:1;transform:none}}@keyframes ck{to{background-position:64px 64px}}
+</style>
+</helmet>
+<div style="max-width:1280px;margin:0 auto;min-height:800px;display:grid;grid-template-columns:1.1fr 1fr;background:#fff"><div style="background:#2B3FC0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center"><div style="position:absolute;left:0;right:0;bottom:0;height:42%;background:repeating-conic-gradient(#1B2A8F 0% 25%,#2B3FC0 0% 50%) 0 0/64px 64px;animation:ck 6s linear infinite"></div><div style="position:relative;text-align:center;animation:up .8s both"><svg width="159" height="260" viewBox="44 14 100 164" fill="none" stroke="#EDE3CF" stroke-width="3" stroke-linecap="square" role="img" aria-label="Logo Kopung"><path d="M52 172V80L102 26L138 62M84 66L106 44L130 66"></path><g fill="#EDE3CF" stroke="none" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="21" text-anchor="middle"><text x="82" y="103">K</text><text x="116" y="103">O</text><text x="82" y="133">P</text><text x="116" y="133">U</text><text x="82" y="163">N</text><text x="116" y="163">G</text></g></svg><div class="sg" style="color:#DDE3FF;letter-spacing:.2em;font-size:12px;margin-top:28px">PANEL ADMIN</div></div></div><div style="display:flex;align-items:center;justify-content:center;padding:48px"><div style="width:360px;animation:up .8s .2s both"><h1 class="sg" style="margin:0;font-size:36px;letter-spacing:-.02em">Masuk</h1><p style="color:#6b7094;font-size:14px;margin:8px 0 0">Kelola menu, halaman, dan catatan Kopung.</p><label class="fd" for="pw" style="margin-top:32px">Password</label><input id="pw" class="in" type="password" value="admin123"><div style="display:flex;justify-content:space-between;margin:18px 0 26px;font-size:14px"><span>Ingat di perangkat ini</span><span class="tg"></span></div><a class="bt" href="#" style="background:#3B54FF;color:#fff;display:block;text-align:center;padding:14px">Masuk</a><div style="background:#FFF3B8;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.6;margin-top:24px">Mode demo: password bawaan <b>admin123</b>. Ganti sebelum website dipublikasikan.</div><a href="#" style="display:block;margin-top:24px;font-size:14px;color:#3B54FF">← Kembali ke website</a></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Admin Halaman</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Inter',sans-serif;background:#EEF0FB;color:#111218}
+a{color:inherit;text-decoration:none}
+.sg{font-family:'Space Grotesk',sans-serif}
+.nv{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;font-size:14px;color:#AAB0D6;transition:background .25s,color .25s}
+.nv:hover{background:rgba(255,255,255,.08);color:#fff}
+.on{background:#3B54FF;color:#fff}
+.tr{display:grid;grid-template-columns:56px 1.4fr .9fr .8fr .7fr 90px;gap:16px;align-items:center;padding:14px 20px;border-bottom:1px solid #E3E6F7;font-size:14px;transition:background .25s}
+.tr:hover{background:#F6F7FE}
+.th{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#6b7094;background:#F6F7FE}
+.th:hover{background:#F6F7FE}
+.im{width:44px;height:44px;border-radius:10px;background:#D9E0FF}
+.bd{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px}
+.tg{width:38px;height:22px;border-radius:99px;background:#3B54FF;position:relative;display:inline-block}
+.tg::after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.off{background:#C9CDE6}.off::after{right:auto;left:3px}
+.fd{display:block;font-size:12px;color:#6b7094;margin:16px 0 6px}
+.in{width:100%;box-sizing:border-box;padding:11px 14px;border:1px solid #D3D8F3;border-radius:10px;font:14px 'Inter',sans-serif;background:#fff}
+.bt{display:inline-block;padding:11px 20px;border-radius:99px;font-size:14px;font-weight:500;transition:transform .25s}
+.bt:hover{transform:scale(1.04)}
+@keyframes sl{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes tst{0%{opacity:0;transform:translateY(20px)}12%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(20px)}}
+.nt{padding:18px;font-family:Caveat,cursive;font-size:21px;line-height:1.2;border-radius:6px;box-shadow:0 8px 18px rgba(17,18,24,.12);color:#111218;position:relative;transition:transform .3s}.nt:hover{transform:translateY(-4px)}.nt small{display:block;margin-top:12px;font:12px Inter,sans-serif;color:#4a4d5c}.pop{animation:pp .5s cubic-bezier(.2,.7,.2,1) both}@keyframes pp{from{opacity:0;transform:scale(.94) translateY(14px)}to{opacity:1;transform:none}}@keyframes ck{to{background-position:64px 64px}}
+</style>
+</helmet>
+<div style="display:grid;grid-template-columns:250px 1fr;min-height:1300px;max-width:1280px;margin:0 auto;position:relative"><aside style="background:#0A0F2E;color:#fff;padding:28px 20px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:center;gap:10px;padding:0 8px 28px"><svg width="29" height="48" viewBox="44 14 100 164" fill="none" stroke="#EDE3CF" stroke-width="3" stroke-linecap="square" role="img" aria-label="Logo Kopung"><path d="M52 172V80L102 26L138 62M84 66L106 44L130 66"></path><g fill="#EDE3CF" stroke="none" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="21" text-anchor="middle"><text x="82" y="103">K</text><text x="116" y="103">O</text><text x="82" y="133">P</text><text x="116" y="133">U</text><text x="82" y="163">N</text><text x="116" y="163">G</text></g></svg><span style="font-size:10px;background:#1B2A8F;padding:3px 8px;border-radius:99px">ADMIN</span></div>
+<a class="nv" href="#">Kelola Menu</a>
+<a class="nv" href="#">Kategori</a>
+<a class="nv on" href="#">Halaman &amp; Info Kedai</a>
+<a class="nv" href="#">Logo &amp; Identitas</a>
+<a class="nv" href="#">Foto Tentang Kami</a>
+<a class="nv" href="#">Moderasi Catatan <span style="margin-left:auto;background:#FF6B6B;color:#fff;font-size:11px;padding:2px 8px;border-radius:99px">3</span></a>
+<a class="nv" href="#">Pengaturan</a>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:6px"><a class="nv" href="#">Lihat website ↗</a><a class="nv" href="#">Keluar</a></div>
+</aside><main style="padding:32px 40px;position:relative"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:28px"><div><h1 class="sg" style="margin:0;font-size:32px;letter-spacing:-.02em">Halaman &amp; Info Kedai</h1><p style="margin:6px 0 0;color:#6b7094;font-size:14px">Teks di website, jam buka, dan kontak.</p></div></div><div class="sg" style="display:flex;gap:8px;font-size:14px;margin-bottom:24px;flex-wrap:wrap"><span style="background:#111218;color:#fff;padding:10px 20px;border-radius:99px">Beranda</span><span style="border:1px solid #111218;padding:10px 20px;border-radius:99px">Tentang Kami</span><span style="border:1px solid #111218;padding:10px 20px;border-radius:99px">Kontak &amp; Jam</span><span style="border:1px solid #111218;padding:10px 20px;border-radius:99px">Sosial Media</span></div><div style="display:grid;grid-template-columns:1.1fr .9fr;gap:20px"><div style="background:#fff;border-radius:18px;padding:28px;"><b class="sg" style="font-size:18px">Beranda</b><label class="fd">Headline hero</label><input class="in" value="Kopi sederhana, harga bersahabat."><label class="fd">Subjudul</label><textarea class="in" rows="3">Ngopi, ngobrol, nugas. Mulai dari Rp 7.000, buka setiap hari sampai larut.</textarea><label class="fd">Label tombol</label><input class="in" value="Lihat Menu"><label class="fd">Sekilas tentang</label><textarea class="in" rows="3">Kopung hadir untuk siapa saja yang ingin menikmati kopi enak tanpa menguras dompet.</textarea></div><div style="background:#0A0F2E;color:#fff;border-radius:18px;padding:28px;display:flex;flex-direction:column"><span class="sg" style="font-size:12px;letter-spacing:.16em;color:#7F93FF">PRATINJAU LANGSUNG</span><h2 class="sg" style="font-size:34px;line-height:1.05;margin:24px 0 12px;letter-spacing:-.02em">Kopi sederhana, harga bersahabat.</h2><p style="color:#AAB0D6;font-size:14px;line-height:1.6">Ngopi, ngobrol, nugas. Mulai dari Rp 7.000, buka setiap hari sampai larut.</p><div style="margin-top:auto"><span style="display:inline-block;background:#3B54FF;padding:12px 24px;border-radius:99px;font-size:14px">Lihat Menu</span></div></div></div><div style="display:grid;grid-template-columns:1.1fr .9fr;gap:20px;margin-top:20px"><div style="background:#fff;border-radius:18px;padding:28px;"><b class="sg" style="font-size:18px">Jam operasional</b><div style="margin-top:12px"><div style="display:grid;grid-template-columns:110px 60px 1fr 1fr;gap:12px;align-items:center;padding:8px 0;font-size:14px"><span>Senin</span><span class="tg"></span><input class="in" aria-label="Buka Senin" value="17.00"><input class="in" aria-label="Tutup Senin" value="23.30"></div><div style="display:grid;grid-template-columns:110px 60px 1fr 1fr;gap:12px;align-items:center;padding:8px 0;font-size:14px"><span>Selasa</span><span class="tg"></span><input class="in" aria-label="Buka Selasa" value="17.00"><input class="in" aria-label="Tutup Selasa" value="23.30"></div><div style="display:grid;grid-template-columns:110px 60px 1fr 1fr;gap:12px;align-items:center;padding:8px 0;font-size:14px"><span>Rabu</span><span class="tg"></span><input class="in" aria-label="Buka Rabu" value="17.00"><input class="in" aria-label="Tutup Rabu" value="23.30"></div><div style="display:grid;grid-template-columns:110px 60px 1fr 1fr;gap:12px;align-items:center;padding:8px 0;font-size:14px"><span>Kamis</span><span class="tg"></span><input class="in" aria-label="Buka Kamis" value="17.00"><input class="in" aria-label="Tutup Kamis" value="23.30"></div><div style="display:grid;grid-template-columns:110px 60px 1fr 1fr;gap:12px;align-items:center;padding:8px 0;font-size:14px"><span>Jumat</span><span class="tg"></span><input class="in" aria-label="Buka Jumat" value="17.00"><input class="in" aria-label="Tutup Jumat" value="23.30"></div><div style="display:grid;grid-template-columns:110px 60px 1fr 1fr;gap:12px;align-items:center;padding:8px 0;font-size:14px"><span>Sabtu</span><span class="tg"></span><input class="in" aria-label="Buka Sabtu" value="17.00"><input class="in" aria-label="Tutup Sabtu" value="23.30"></div><div style="display:grid;grid-template-columns:110px 60px 1fr 1fr;gap:12px;align-items:center;padding:8px 0;font-size:14px"><span>Minggu</span><span class="tg"></span><input class="in" aria-label="Buka Minggu" value="17.00"><input class="in" aria-label="Tutup Minggu" value="23.30"></div></div></div><div style="background:#fff;border-radius:18px;padding:28px;"><b class="sg" style="font-size:18px">Kontak</b><label class="fd">Alamat</label><textarea class="in" rows="3">Kedai Kopi Kopung, Yogyakarta</textarea><label class="fd">Instagram</label><input class="in" value="@kedai.kopung"><label class="fd">Kode embed Google Maps (src)</label><input class="in" value="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3952.71008…"></div></div><div style="display:flex;justify-content:space-between;align-items:center;background:#0A0F2E;color:#fff;border-radius:99px;padding:12px 14px 12px 28px;margin-top:28px;font-size:14px"><span>Ada perubahan yang belum disimpan</span><span style="display:flex;gap:8px"><a class="bt" href="#" style="border:1px solid rgba(255,255,255,.3)">Batal</a><a class="bt" href="#" style="background:#3B54FF;color:#fff">Simpan</a></span></div></main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1300}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

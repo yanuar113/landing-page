@@ -1,0 +1,192 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 3900,
+      "title": "Beranda Kopung",
+      "expand": "fill"
+    },
+    {
+      "file": "Admin.dc.html",
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 960,
+      "title": "Admin – Kelola Menu",
+      "expand": "fill"
+    },
+    {
+      "file": "Logo.dc.html",
+      "x": 2720,
+      "y": 0,
+      "w": 1000,
+      "h": 420,
+      "title": "Logo Kopung"
+    },
+    {
+      "file": "AdminLogo.dc.html",
+      "x": 1360,
+      "y": 1040,
+      "w": 1280,
+      "h": 820,
+      "title": "Admin – Logo & Identitas",
+      "expand": "fill"
+    },
+    {
+      "file": "Menu.dc.html",
+      "x": 0,
+      "y": 4300,
+      "w": 1280,
+      "h": 2750,
+      "title": "Menu",
+      "expand": "fill"
+    },
+    {
+      "file": "Tentang.dc.html",
+      "x": 1360,
+      "y": 4300,
+      "w": 1280,
+      "h": 2500,
+      "title": "Tentang Kami",
+      "expand": "fill"
+    },
+    {
+      "file": "Kontak.dc.html",
+      "x": 2720,
+      "y": 4300,
+      "w": 1280,
+      "h": 2050,
+      "title": "Kontak & Lokasi",
+      "expand": "fill"
+    },
+    {
+      "file": "PopMenuDetail.dc.html",
+      "x": 0,
+      "y": 7450,
+      "w": 1280,
+      "h": 820,
+      "title": "Popup – Detail Menu"
+    },
+    {
+      "file": "PopTulisCatatan.dc.html",
+      "x": 1360,
+      "y": 7450,
+      "w": 1280,
+      "h": 820,
+      "title": "Popup – Tulis Catatan"
+    },
+    {
+      "file": "PopSemuaCatatan.dc.html",
+      "x": 2720,
+      "y": 7450,
+      "w": 1280,
+      "h": 820,
+      "title": "Popup – Semua Catatan"
+    },
+    {
+      "file": "AdminLogin.dc.html",
+      "x": 0,
+      "y": 8670,
+      "w": 1280,
+      "h": 800,
+      "title": "Admin – Login",
+      "expand": "fill"
+    },
+    {
+      "file": "AdminKategori.dc.html",
+      "x": 1360,
+      "y": 8670,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin – Kategori",
+      "expand": "fill"
+    },
+    {
+      "file": "AdminHalaman.dc.html",
+      "x": 2720,
+      "y": 8670,
+      "w": 1280,
+      "h": 1300,
+      "title": "Admin – Halaman & Info",
+      "expand": "fill"
+    },
+    {
+      "file": "AdminCatatan.dc.html",
+      "x": 0,
+      "y": 10370,
+      "w": 1280,
+      "h": 1000,
+      "title": "Admin – Moderasi Catatan",
+      "expand": "fill"
+    },
+    {
+      "file": "AdminTambahMenu.dc.html",
+      "x": 1360,
+      "y": 10370,
+      "w": 1280,
+      "h": 900,
+      "title": "Admin – Popup Tambah Menu"
+    },
+    {
+      "file": "AdminPopups.dc.html",
+      "x": 2720,
+      "y": 10370,
+      "w": 1280,
+      "h": 860,
+      "title": "Admin – Dialog & Notifikasi"
+    },
+    {
+      "file": "AdminFotoTentang.dc.html",
+      "x": 4080,
+      "y": 8670,
+      "w": 1280,
+      "h": 900,
+      "title": "Admin – Foto Tentang Kami",
+      "expand": "fill"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "t4300",
+      "x": 0,
+      "y": 4040,
+      "w": 240,
+      "maxW": 3840,
+      "text": "Halaman publik",
+      "kind": "title1"
+    },
+    {
+      "id": "t7450",
+      "x": 0,
+      "y": 7190,
+      "w": 240,
+      "maxW": 3840,
+      "text": "Popup publik",
+      "kind": "title1"
+    },
+    {
+      "id": "t8670",
+      "x": 0,
+      "y": 8410,
+      "w": 240,
+      "maxW": 3840,
+      "text": "Halaman admin",
+      "kind": "title1"
+    },
+    {
+      "id": "t10370",
+      "x": 0,
+      "y": 10110,
+      "w": 240,
+      "maxW": 3840,
+      "text": "Admin: moderasi & popup",
+      "kind": "title1"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

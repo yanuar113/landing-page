@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kontak</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&amp;family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500&amp;family=Caveat:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Inter',sans-serif;background:#0A0F2E;color:#fff}
+a{color:inherit;text-decoration:none}
+.sf{font-family:'Fraunces',serif;font-style:italic;font-weight:400}
+.sg{font-family:'Space Grotesk',sans-serif}
+.lb{font-family:'Space Grotesk',sans-serif;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#7F93FF}
+.rv{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+@supports (animation-timeline:view()){.rv{animation:rise linear both;animation-timeline:view();animation-range:entry 0% cover 28%}}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes mq{to{transform:translateX(-50%)}}
+@keyframes fl{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-12px) rotate(var(--r,0deg))}}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(74,222,128,.6)}100%{box-shadow:0 0 0 12px rgba(74,222,128,0)}}
+@keyframes ck{to{background-position:64px 64px}}
+.fl{animation:fl 6s ease-in-out infinite}
+.card{transition:transform .35s,box-shadow .35s}
+.img{transition:transform .5s cubic-bezier(.2,.7,.2,1)}.card:hover .img{transform:scale(1.1) rotate(-4deg)}.card:hover{transform:translateY(-6px);box-shadow:0 24px 48px rgba(10,15,46,.25)}
+.mi{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #D3D8F3;transition:padding .3s}
+.mi:hover{padding-left:10px}
+.mi b{font-family:'Space Grotesk',sans-serif;color:#2B3FC0}
+.note{padding:22px;font-family:'Caveat',cursive;font-size:24px;line-height:1.2;color:#111218;border-radius:4px;box-shadow:0 14px 28px rgba(0,0,0,.35);animation:fl 7s ease-in-out infinite;transition:transform .3s}
+.note small{display:block;margin-top:14px;font-family:'Inter',sans-serif;font-size:12px;color:#4a4d5c}
+.chip{border:1px solid rgba(255,255,255,.35);padding:5px 12px;font-size:12px;border-radius:99px}
+.btn{display:inline-block;padding:15px 30px;border-radius:99px;font-weight:500;font-size:15px;transition:transform .3s}
+.btn:hover{transform:scale(1.05)}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(16px)}to{opacity:1;transform:none}}.pop{animation:pop .5s cubic-bezier(.2,.7,.2,1) both}@keyframes ping{0%{transform:scale(.4);opacity:.8}100%{transform:scale(2.4);opacity:0}}
+</style>
+</helmet>
+<div style="max-width:1280px;margin:0 auto;overflow:hidden"><div style="position:relative;padding:16px 40px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+<div style="display:flex;align-items:center;gap:10px"><svg width="34" height="56" viewBox="44 14 100 164" fill="none" stroke="#EDE3CF" stroke-width="3" stroke-linecap="square" role="img" aria-label="Logo Kopung"><path d="M52 172V80L102 26L138 62M84 66L106 44L130 66"></path><g fill="#EDE3CF" stroke="none" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="21" text-anchor="middle"><text x="82" y="103">K</text><text x="116" y="103">O</text><text x="82" y="133">P</text><text x="116" y="133">U</text><text x="82" y="163">N</text><text x="116" y="163">G</text></g></svg></div>
+<nav class="sg" style="display:flex;gap:28px;font-size:14px;background:rgba(255,255,255,.08);padding:12px 28px;border-radius:99px;border:1px solid rgba(255,255,255,.12)"><a href="#">Beranda</a><a href="#">Menu</a><a href="#">Tentang</a><a href="#" style="color:#7F93FF;border-bottom:2px solid #7F93FF;padding-bottom:2px">Kontak</a></nav>
+<div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="width:9px;height:9px;border-radius:50%;background:#4ADE80;animation:pl 1.6s infinite"></span>Buka 17.00 – 23.30</div>
+</div>
+
+<div style="padding:72px 40px 48px"><span class="lb">Kontak &amp; Lokasi</span><h1 class="sg" style="margin:16px 0 0;font-size:80px;line-height:1;letter-spacing:-.03em">Datang, <span class="sf" style="color:#7F93FF">ngopi.</span></h1></div><div style="padding:0 40px 80px;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px"><div style="display:flex;flex-direction:column;gap:20px"><div class="card rv" style="background:#2B3FC0;border-radius:28px;padding:32px"><span class="lb" style="color:#fff">Alamat</span><h3 class="sg" style="font-size:30px;margin:14px 0 8px">Titik Kumpul</h3><p style="margin:0;color:#DDE3FF;line-height:1.7">Kedai Kopi Kopung<br>Yogyakarta</p><a class="btn" href="#" style="background:#fff;color:#111218;margin-top:20px">Buka di Maps</a></div><div class="card rv" style="background:#11173F;border-radius:28px;padding:32px;border:1px solid rgba(255,255,255,.1)"><span class="lb">Jam operasional</span><div style="margin-top:14px"><div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px;color:#C9D0FF"><span>Senin</span><span>17.00 – 23.30</span></div><div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px;color:#C9D0FF"><span>Selasa</span><span>17.00 – 23.30</span></div><div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px;color:#C9D0FF"><span>Rabu</span><span>17.00 – 23.30</span></div><div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px;color:#C9D0FF"><span>Kamis</span><span>17.00 – 23.30</span></div><div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px;color:#C9D0FF"><span>Jumat</span><span>17.00 – 23.30</span></div><div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px;color:#C9D0FF"><span>Sabtu</span><span>17.00 – 23.30</span></div><div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px;color:#7F93FF;font-weight:500"><span>Minggu (hari ini)</span><span>17.00 – 23.30</span></div></div></div><div class="card rv" style="background:#11173F;border-radius:28px;padding:32px;border:1px solid rgba(255,255,255,.1)"><span class="lb">Media sosial</span><div style="margin-top:18px"><div style="margin-bottom:18px"><div class="lb" style="font-size:11px">Instagram</div><div style="margin-top:6px;font-size:16px">@kedai.kopung</div></div></div></div></div><div class="rv" style="position:relative;border-radius:28px;overflow:hidden;min-height:700px"><div style="position:absolute;inset:0"><svg viewBox="0 0 600 640" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position:absolute;inset:0"><rect width="600" height="640" fill="#DDE3FA"></rect><g fill="#EEF1FD"><rect x="30" y="40" width="150" height="110" rx="10"></rect><rect x="230" y="30" width="120" height="150" rx="10"></rect><rect x="400" y="60" width="170" height="100" rx="10"></rect><rect x="40" y="220" width="130" height="140" rx="10"></rect><rect x="400" y="230" width="150" height="160" rx="10"></rect><rect x="60" y="440" width="160" height="150" rx="10"></rect><rect x="380" y="450" width="190" height="130" rx="10"></rect></g><g stroke="#fff" stroke-width="16" stroke-linecap="round" fill="none"><path d="M0 195H600M0 410H600M205 0V640M370 0V640"></path><path d="M0 560L600 300" stroke-width="10"></path></g><circle cx="287" cy="302" r="22" fill="#2B3FC0" style="transform-box:fill-box;transform-origin:center;animation:ping 2s infinite"></circle><circle cx="287" cy="302" r="13" fill="#2B3FC0" stroke="#fff" stroke-width="4"></circle></svg></div><div style="position:absolute;left:24px;bottom:24px;background:#fff;color:#111218;border-radius:18px;padding:18px 22px"><b class="sg">Kedai Kopi Kopung</b><div style="font-size:13px;color:#4a4d5c;margin-top:4px">Buka setiap hari 17.00 – 23.30</div></div></div></div><div style="padding:0 40px 100px"><div class="row" style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:28px"><h2 class="sg" style="margin:0;font-size:36px">Ikuti <span class="sf" style="color:#7F93FF">@kedai.kopung</span></h2><a href="#" class="sg" style="font-size:14px">Buka Instagram →</a></div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px"><div class="card" style="aspect-ratio:1;border-radius:18px;background:#2B3FC0"></div><div class="card" style="aspect-ratio:1;border-radius:18px;background:#D9E6FF"></div><div class="card" style="aspect-ratio:1;border-radius:18px;background:#FFE0CC"></div><div class="card" style="aspect-ratio:1;border-radius:18px;background:#050818"></div><div class="card" style="aspect-ratio:1;border-radius:18px;background:#D6F2E4"></div><div class="card" style="aspect-ratio:1;border-radius:18px;background:#FFF3B8"></div></div></div><div style="padding:40px 40px 24px;border-top:1px solid rgba(255,255,255,.12);overflow:hidden">
+<div class="sg" style="font-size:220px;font-weight:700;letter-spacing:.06em;line-height:.9;color:transparent;-webkit-text-stroke:1.5px rgba(127,147,255,.5);text-align:center">KOPUNG</div>
+<div style="display:flex;justify-content:space-between;font-size:13px;color:#AAB0D6;margin-top:24px;flex-wrap:wrap;gap:12px"><span>@kedai.kopung</span><span>© 2026 Kedai Kopi Kopung</span></div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2050}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

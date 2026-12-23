@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Popup Admin</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Inter',sans-serif;background:#EEF0FB;color:#111218}
+a{color:inherit;text-decoration:none}
+.sg{font-family:'Space Grotesk',sans-serif}
+.nv{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;font-size:14px;color:#AAB0D6;transition:background .25s,color .25s}
+.nv:hover{background:rgba(255,255,255,.08);color:#fff}
+.on{background:#3B54FF;color:#fff}
+.tr{display:grid;grid-template-columns:56px 1.4fr .9fr .8fr .7fr 90px;gap:16px;align-items:center;padding:14px 20px;border-bottom:1px solid #E3E6F7;font-size:14px;transition:background .25s}
+.tr:hover{background:#F6F7FE}
+.th{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#6b7094;background:#F6F7FE}
+.th:hover{background:#F6F7FE}
+.im{width:44px;height:44px;border-radius:10px;background:#D9E0FF}
+.bd{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px}
+.tg{width:38px;height:22px;border-radius:99px;background:#3B54FF;position:relative;display:inline-block}
+.tg::after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.off{background:#C9CDE6}.off::after{right:auto;left:3px}
+.fd{display:block;font-size:12px;color:#6b7094;margin:16px 0 6px}
+.in{width:100%;box-sizing:border-box;padding:11px 14px;border:1px solid #D3D8F3;border-radius:10px;font:14px 'Inter',sans-serif;background:#fff}
+.bt{display:inline-block;padding:11px 20px;border-radius:99px;font-size:14px;font-weight:500;transition:transform .25s}
+.bt:hover{transform:scale(1.04)}
+@keyframes sl{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes tst{0%{opacity:0;transform:translateY(20px)}12%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(20px)}}
+.nt{padding:18px;font-family:Caveat,cursive;font-size:21px;line-height:1.2;border-radius:6px;box-shadow:0 8px 18px rgba(17,18,24,.12);color:#111218;position:relative;transition:transform .3s}.nt:hover{transform:translateY(-4px)}.nt small{display:block;margin-top:12px;font:12px Inter,sans-serif;color:#4a4d5c}.pop{animation:pp .5s cubic-bezier(.2,.7,.2,1) both}@keyframes pp{from{opacity:0;transform:scale(.94) translateY(14px)}to{opacity:1;transform:none}}@keyframes ck{to{background-position:64px 64px}}
+</style>
+</helmet>
+<div style="width:1280px;height:860px;background:#0A0F2E;box-sizing:border-box;padding:48px;display:flex;flex-direction:column;gap:32px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:24px"><div class="pop" style="background:#fff;border-radius:22px;padding:28px;color:#111218"><div style="width:48px;height:48px;border-radius:50%;background:#FFE3E3;display:flex;align-items:center;justify-content:center;margin-bottom:16px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C73030" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg></div><h3 class="sg" style="margin:0 0 8px;font-size:20px">Hapus "Pisang Goreng"?</h3><p style="margin:0;font-size:14px;line-height:1.6;color:#4a4d5c">Menu ini akan hilang dari website. Tindakan ini tidak bisa dibatalkan.</p><div style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px"><a class="bt" href="#" style="border:1px solid #D3D8F3;background:#fff">Batal</a><a class="bt" href="#" style="background:#C73030;color:#fff">Hapus</a></div></div><div class="pop" style="background:#fff;border-radius:22px;padding:28px;color:#111218"><div style="width:48px;height:48px;border-radius:50%;background:#FFE3E3;display:flex;align-items:center;justify-content:center;margin-bottom:16px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C73030" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg></div><h3 class="sg" style="margin:0 0 8px;font-size:20px">Hapus catatan ini?</h3><p style="margin:0;font-size:14px;line-height:1.6;color:#4a4d5c">Catatan dari Anonim akan dihapus permanen dari website.</p><div style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px"><a class="bt" href="#" style="border:1px solid #D3D8F3;background:#fff">Batal</a><a class="bt" href="#" style="background:#C73030;color:#fff">Hapus</a></div></div><div class="pop" style="background:#fff;border-radius:22px;padding:28px;color:#111218"><div style="width:48px;height:48px;border-radius:50%;background:#E6EAFF;display:flex;align-items:center;justify-content:center;margin-bottom:16px"><span style="color:#3B54FF">→</span></div><h3 class="sg" style="margin:0 0 8px;font-size:20px">Keluar dari admin?</h3><p style="margin:0;font-size:14px;line-height:1.6;color:#4a4d5c">Sesi di perangkat ini akan diakhiri.</p><div style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px"><a class="bt" href="#" style="border:1px solid #D3D8F3;background:#fff">Tetap di sini</a><a class="bt" href="#" style="background:#3B54FF;color:#fff">Keluar</a></div></div><div class="pop" style="background:#fff;border-radius:22px;padding:28px;color:#111218"><div style="width:48px;height:48px;border-radius:50%;background:#E6EAFF;display:flex;align-items:center;justify-content:center;margin-bottom:16px"><span style="color:#3B54FF;font-size:22px">+</span></div><h3 class="sg" style="margin:0 0 8px;font-size:20px">Tambah kategori</h3><p style="margin:0;font-size:14px;line-height:1.6;color:#4a4d5c"></p><label class="fd">Nama kategori</label><input class="in" value="Dessert"><label class="fd">Catatan (opsional)</label><input class="in" placeholder="Tampil di bawah daftar kategori"><div style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px"><a class="bt" href="#" style="border:1px solid #D3D8F3;background:#fff">Batal</a><a class="bt" href="#" style="background:#3B54FF;color:#fff">Simpan</a></div></div></div><div class="sg" style="color:#7F93FF;font-size:12px;letter-spacing:.16em">NOTIFIKASI</div><div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center"><div class="sg" style="background:#fff;color:#111218;padding:14px 22px;border-radius:14px;font-size:14px;display:inline-block;animation:up .6s both">✓ Menu berhasil disimpan</div><div class="sg" style="background:#C73030;color:#fff;padding:14px 22px;border-radius:14px;font-size:14px;display:inline-block;animation:up .6s both">✕ Harga harus berupa angka</div><div class="sg" style="background:#E6EAFF;color:#111218;padding:14px 22px;border-radius:14px;font-size:14px;display:inline-block;animation:up .6s both">Perubahan belum disimpan · <b>Simpan</b></div><div class="sg" style="background:#2FA866;color:#fff;padding:14px 22px;border-radius:14px;font-size:14px;display:inline-block;animation:up .6s both">✓ Catatan dihapus</div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

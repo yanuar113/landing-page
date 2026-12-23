@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Admin Catatan</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Inter',sans-serif;background:#EEF0FB;color:#111218}
+a{color:inherit;text-decoration:none}
+.sg{font-family:'Space Grotesk',sans-serif}
+.nv{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;font-size:14px;color:#AAB0D6;transition:background .25s,color .25s}
+.nv:hover{background:rgba(255,255,255,.08);color:#fff}
+.on{background:#3B54FF;color:#fff}
+.tr{display:grid;grid-template-columns:56px 1.4fr .9fr .8fr .7fr 90px;gap:16px;align-items:center;padding:14px 20px;border-bottom:1px solid #E3E6F7;font-size:14px;transition:background .25s}
+.tr:hover{background:#F6F7FE}
+.th{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#6b7094;background:#F6F7FE}
+.th:hover{background:#F6F7FE}
+.im{width:44px;height:44px;border-radius:10px;background:#D9E0FF}
+.bd{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px}
+.tg{width:38px;height:22px;border-radius:99px;background:#3B54FF;position:relative;display:inline-block}
+.tg::after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.off{background:#C9CDE6}.off::after{right:auto;left:3px}
+.fd{display:block;font-size:12px;color:#6b7094;margin:16px 0 6px}
+.in{width:100%;box-sizing:border-box;padding:11px 14px;border:1px solid #D3D8F3;border-radius:10px;font:14px 'Inter',sans-serif;background:#fff}
+.bt{display:inline-block;padding:11px 20px;border-radius:99px;font-size:14px;font-weight:500;transition:transform .25s}
+.bt:hover{transform:scale(1.04)}
+@keyframes sl{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes tst{0%{opacity:0;transform:translateY(20px)}12%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(20px)}}
+.nt{padding:18px;font-family:Caveat,cursive;font-size:21px;line-height:1.2;border-radius:6px;box-shadow:0 8px 18px rgba(17,18,24,.12);color:#111218;position:relative;transition:transform .3s}.nt:hover{transform:translateY(-4px)}.nt small{display:block;margin-top:12px;font:12px Inter,sans-serif;color:#4a4d5c}.pop{animation:pp .5s cubic-bezier(.2,.7,.2,1) both}@keyframes pp{from{opacity:0;transform:scale(.94) translateY(14px)}to{opacity:1;transform:none}}@keyframes ck{to{background-position:64px 64px}}
+</style>
+</helmet>
+<div style="display:grid;grid-template-columns:250px 1fr;min-height:1000px;max-width:1280px;margin:0 auto;position:relative"><aside style="background:#0A0F2E;color:#fff;padding:28px 20px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:center;gap:10px;padding:0 8px 28px"><svg width="29" height="48" viewBox="44 14 100 164" fill="none" stroke="#EDE3CF" stroke-width="3" stroke-linecap="square" role="img" aria-label="Logo Kopung"><path d="M52 172V80L102 26L138 62M84 66L106 44L130 66"></path><g fill="#EDE3CF" stroke="none" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="21" text-anchor="middle"><text x="82" y="103">K</text><text x="116" y="103">O</text><text x="82" y="133">P</text><text x="116" y="133">U</text><text x="82" y="163">N</text><text x="116" y="163">G</text></g></svg><span style="font-size:10px;background:#1B2A8F;padding:3px 8px;border-radius:99px">ADMIN</span></div>
+<a class="nv" href="#">Kelola Menu</a>
+<a class="nv" href="#">Kategori</a>
+<a class="nv" href="#">Halaman &amp; Info Kedai</a>
+<a class="nv" href="#">Logo &amp; Identitas</a>
+<a class="nv" href="#">Foto Tentang Kami</a>
+<a class="nv on" href="#">Moderasi Catatan <span style="margin-left:auto;background:#FF6B6B;color:#fff;font-size:11px;padding:2px 8px;border-radius:99px">3</span></a>
+<a class="nv" href="#">Pengaturan</a>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:6px"><a class="nv" href="#">Lihat website ↗</a><a class="nv" href="#">Keluar</a></div>
+</aside><main style="padding:32px 40px;position:relative"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:28px"><div><h1 class="sg" style="margin:0;font-size:32px;letter-spacing:-.02em">Moderasi Catatan</h1><p style="margin:6px 0 0;color:#6b7094;font-size:14px">Catatan baru muncul otomatis di website. Hapus atau sembunyikan yang tidak pantas.</p></div></div><div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;align-items:center"><input class="in" style="max-width:260px" placeholder="Cari catatan..." aria-label="Cari catatan"><div class="sg" style="display:flex;gap:8px;font-size:13px"><span style="background:#111218;color:#fff;padding:10px 20px;border-radius:99px">Semua 24</span><span style="border:1px solid #111218;padding:10px 20px;border-radius:99px">Baru 3</span><span style="border:1px solid #111218;padding:10px 20px;border-radius:99px">Dilaporkan 1</span><span style="border:1px solid #111218;padding:10px 20px;border-radius:99px">Disembunyikan 1</span></div><span style="margin-left:auto;font-size:14px;color:#6b7094">Pilih semua</span></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px"><div class="nt" style="background:#FFF3B8;opacity:1;min-height:150px;">Kopi susu gula arennya juara, manisnya pas.<small>Rina · 2 jam lalu</small><span class="bd" style="position:absolute;right:10px;top:10px;font:11px Inter,sans-serif;background:#FFD9D9;color:#8a1f1f">Dilaporkan</span></div><div class="nt" style="background:#D9E6FF;opacity:1;min-height:150px;outline:2px solid #3B54FF;transform:translateY(-4px)">Harganya ramah banget buat anak kuliahan.<small>Anonim · 2 jam lalu</small><div style="position:absolute;inset:auto 10px 10px 10px;display:flex;gap:6px;font:12px Space Grotesk,sans-serif"><span style="background:#fff;padding:7px 12px;border-radius:99px;box-shadow:0 2px 6px rgba(0,0,0,.15)">Sembunyikan</span><span class="dng" style="padding:7px 12px;border-radius:99px;background:#C73030;color:#fff">Hapus</span></div></div><div class="nt" style="background:#D6F2E4;opacity:1;min-height:150px;">Tempat nyaman buat nugas sampai malam.<small>Dimas · 2 jam lalu</small><span class="bd" style="position:absolute;right:10px;top:10px;font:11px Inter,sans-serif;background:#D6F2E4">Baru</span></div><div class="nt" style="background:#FFE0CC;opacity:1;min-height:150px;">Pisang gorengnya hangat, cocok sama americano.<small>Sari · 2 jam lalu</small></div><div class="nt" style="background:#FFF3B8;opacity:0.5;min-height:150px;">Matcha lattenya lembut, bukan yang pahit.<small>Anonim · 2 jam lalu</small><span class="bd" style="position:absolute;right:10px;top:10px;font:11px Inter,sans-serif;background:#C9CDE6">Disembunyikan</span></div><div class="nt" style="background:#D9E6FF;opacity:1;min-height:150px;">Pasti balik lagi minggu depan.<small>Bayu · 2 jam lalu</small></div><div class="nt" style="background:#D6F2E4;opacity:1;min-height:150px;">Musiknya enak, lampunya hangat.<small>Intan · 2 jam lalu</small></div><div class="nt" style="background:#FFE0CC;opacity:1;min-height:150px;">Kentang gorengnya renyah, porsinya pas.<small>Fajar · 2 jam lalu</small></div></div><div class="sg" style="display:flex;justify-content:center;gap:8px;margin-top:32px;font-size:14px"><span style="padding:8px 14px">‹</span><span style="background:#111218;color:#fff;padding:10px 20px;border-radius:99px">1</span><span style="border:1px solid #111218;padding:10px 20px;border-radius:99px">2</span><span style="border:1px solid #111218;padding:10px 20px;border-radius:99px">3</span><span style="padding:8px 14px">›</span></div><div class="sg" style="position:absolute;left:40px;bottom:28px;background:#0A0F2E;color:#fff;padding:14px 22px;border-radius:14px;font-size:14px;animation:tst 6s 1.2s infinite">✓ Catatan disembunyikan</div></main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
