@@ -147,7 +147,7 @@ export const KontakPage: React.FC = () => {
                       {isToday ? ' (hari ini)' : ''}
                     </span>
                     <span>
-                      {item.buka ? `${item.jamBuka} – ${item.jamTutup}` : 'Tutup'}
+                      {item.buka ? `${item.jamBuka} – ${item.jamTutup}` : 'Libur'}
                     </span>
                   </div>
                 );

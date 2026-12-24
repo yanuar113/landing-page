@@ -28,6 +28,13 @@
     -ms-overflow-style: none;
   }
 
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
   * {
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -143,6 +150,64 @@
   animation: kopung-float 7s ease-in-out infinite;
 }
 
+/* Dynamic organic float animations for visitor sticky notes */
+@keyframes kopung-note-float-a {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(var(--note-rotate, 0deg));
+  }
+  30% {
+    transform: translate3d(3px, -11px, 0) rotate(calc(var(--note-rotate, 0deg) + 1.8deg));
+  }
+  65% {
+    transform: translate3d(-3px, -5px, 0) rotate(calc(var(--note-rotate, 0deg) - 1.4deg));
+  }
+}
+
+@keyframes kopung-note-float-b {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(var(--note-rotate, 0deg));
+  }
+  35% {
+    transform: translate3d(-4px, -13px, 0) rotate(calc(var(--note-rotate, 0deg) - 2.2deg));
+  }
+  70% {
+    transform: translate3d(3px, -4px, 0) rotate(calc(var(--note-rotate, 0deg) + 1.5deg));
+  }
+}
+
+@keyframes kopung-note-float-c {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(var(--note-rotate, 0deg));
+  }
+  25% {
+    transform: translate3d(2px, -8px, 0) rotate(calc(var(--note-rotate, 0deg) - 1.6deg));
+  }
+  55% {
+    transform: translate3d(-3px, -14px, 0) rotate(calc(var(--note-rotate, 0deg) + 2.1deg));
+  }
+  80% {
+    transform: translate3d(2px, -3px, 0) rotate(calc(var(--note-rotate, 0deg) - 0.8deg));
+  }
+}
+
+.animate-kopung-note-a {
+  animation: kopung-note-float-a var(--note-duration, 6.2s) ease-in-out infinite;
+}
+
+.animate-kopung-note-b {
+  animation: kopung-note-float-b var(--note-duration, 7.1s) ease-in-out infinite;
+}
+
+.animate-kopung-note-c {
+  animation: kopung-note-float-c var(--note-duration, 6.6s) ease-in-out infinite;
+}
+
+.animate-kopung-note-a:hover,
+.animate-kopung-note-b:hover,
+.animate-kopung-note-c:hover {
+  animation-play-state: paused;
+}
+
 /* Wordmark outline for footer */
 .kopung-outline-wordmark {
   color: transparent;
@@ -160,7 +225,10 @@
   .animate-kopung-spin,
   .animate-kopung-marquee,
   .animate-pulse-dot,
-  .animate-kopung-float {
+  .animate-kopung-float,
+  .animate-kopung-note-a,
+  .animate-kopung-note-b,
+  .animate-kopung-note-c {
     animation: none !important;
   }
 }

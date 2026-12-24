@@ -486,17 +486,27 @@ export const KopungProvider: React.FC<{ children: React.ReactNode }> = ({
       try {
         const res = await kopungApi.updateSettings(updates);
         setDb((prev) => ({ ...prev, settings: res.settings }));
-        if (typeof updates.commentAutoApprove === 'boolean') {
+        if (
+          typeof updates.commentAutoApprove === 'boolean' ||
+          typeof updates.notesBoardOpen === 'boolean'
+        ) {
           setSecurityStatus((prev) =>
-            prev ? { ...prev, commentAutoApprove: res.settings.commentAutoApprove } : prev
+            prev
+              ? {
+                  ...prev,
+                  commentAutoApprove: res.settings.commentAutoApprove,
+                  notesBoardOpen: res.settings.notesBoardOpen,
+                }
+              : prev
           );
         }
+        broadcastDataUpdate();
         return { ok: true, data: res.settings, warnings: res.warnings };
       } catch (err) {
         return { ok: false, ...toErrorMessage(err) };
       }
     },
-    []
+    [broadcastDataUpdate]
   );
 
   const editAboutPhoto = useCallback(

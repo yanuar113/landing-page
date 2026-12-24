@@ -52,6 +52,7 @@ export const INITIAL_SEED_DATA: KopungDatabase = {
     logoColorMode: 'krem',
     useLogoAsFavicon: true,
     commentAutoApprove: false,
+    notesBoardOpen: true,
   },
   categories: [
     {

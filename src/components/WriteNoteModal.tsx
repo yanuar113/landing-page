@@ -18,6 +18,10 @@ const NOTE_COLORS: { hex: NoteColor; label: string }[] = [
   { hex: '#D9E6FF', label: 'Biru muda' },
   { hex: '#D6F2E4', label: 'Mint' },
   { hex: '#FFE0CC', label: 'Peach' },
+  { hex: '#F7DDF0', label: 'Rose' },
+  { hex: '#E6DDFC', label: 'Lavender' },
+  { hex: '#F3E6D3', label: 'Latte' },
+  { hex: '#D4F1F4', label: 'Biru es' },
 ];
 
 function createRequestId(): string {
@@ -206,7 +210,7 @@ export const WriteNoteModal: React.FC<WriteNoteModalProps> = ({
                 Warna
               </div>
               <div
-                className="flex gap-2.5"
+                className="flex flex-wrap gap-2.5"
                 role="radiogroup"
                 aria-label="Pilih warna catatan"
               >

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Lock, LockOpen, Search } from 'lucide-react';
 import { useKopung } from '../../context/KopungContext';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { PageMeta } from '../../components/ui/PageMeta';
@@ -17,7 +17,7 @@ type FilterKind =
 const PAGE_SIZE = 8;
 
 export const AdminCatatanPage: React.FC = () => {
-  const { db, setNoteStatus, bulkModerateNotes, removeNote, showToast } =
+  const { db, editSettings, setNoteStatus, bulkModerateNotes, removeNote, showToast } =
     useKopung();
 
   const [search, setSearch] = useState('');
@@ -27,6 +27,25 @@ export const AdminCatatanPage: React.FC = () => {
   const [deletingNote, setDeletingNote] = useState<VisitorNote | null>(null);
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const isBoardOpen = db.settings.notesBoardOpen !== false;
+
+  const handleToggleBoardOpen = async () => {
+    if (busy) return;
+    setBusy(true);
+    const next = !isBoardOpen;
+    const res = await editSettings({ notesBoardOpen: next });
+    setBusy(false);
+    if (res.ok) {
+      showToast(
+        next
+          ? 'Papan catatan pengunjung sekarang dibuka kembali.'
+          : 'Papan catatan pengunjung ditutup sementara.',
+        'success'
+      );
+    } else {
+      showToast(res.error || 'Gagal mengubah status papan catatan.', 'error');
+    }
+  };
 
   const counts = useMemo(
     () => ({
@@ -182,6 +201,64 @@ export const AdminCatatanPage: React.FC = () => {
             ? 'Mode tayang otomatis aktif: catatan baru langsung muncul. Tinjau catatan yang dilaporkan atau tidak pantas.'
             : 'Mode moderasi aktif: catatan baru masuk antrean Menunggu dan baru tayang setelah disetujui.'}
         </p>
+      </div>
+
+      {/* Board Open / Closed Toggle */}
+      <div
+        className={`rounded-[18px] p-4 sm:p-5 mb-6 border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ${
+          isBoardOpen
+            ? 'bg-white border-[#E3E6F7]'
+            : 'bg-[#FFF7E8] border-[#F0D5A3]'
+        }`}
+      >
+        <div className="flex items-start gap-3">
+          <div
+            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+              isBoardOpen
+                ? 'bg-[#D6F2E4] text-[#1d6b4a]'
+                : 'bg-[#1B2C57] text-[#D8C2A9]'
+            }`}
+          >
+            {isBoardOpen ? (
+              <LockOpen className="w-5 h-5" aria-hidden="true" />
+            ) : (
+              <Lock className="w-5 h-5" aria-hidden="true" />
+            )}
+          </div>
+          <div>
+            <div className="font-heading text-sm sm:text-base font-bold text-[#111218]">
+              {isBoardOpen
+                ? 'Papan catatan sedang dibuka'
+                : 'Papan catatan ditutup sementara'}
+            </div>
+            <p className="m-0 mt-0.5 text-xs text-[#6b7094] leading-relaxed">
+              {isBoardOpen
+                ? 'Pengunjung dapat membaca dan mengirim catatan baru sesuai aturan moderasi.'
+                : 'Catatan yang sudah ada tetap tampil, tapi pengunjung belum bisa mengirim catatan baru.'}
+            </p>
+          </div>
+        </div>
+
+        <label className="flex items-center justify-between sm:justify-end gap-3 text-xs sm:text-sm font-medium text-[#111218] shrink-0 cursor-pointer">
+          <span>{isBoardOpen ? 'Buka' : 'Ditutup'}</span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={isBoardOpen}
+            aria-label="Buka atau tutup papan catatan pengunjung"
+            disabled={busy}
+            onClick={() => void handleToggleBoardOpen()}
+            className={`w-11 h-6 rounded-full relative transition-colors cursor-pointer disabled:opacity-50 shrink-0 ${
+              isBoardOpen ? 'bg-[#3B54FF]' : 'bg-[#1B2C57]'
+            }`}
+          >
+            <span
+              className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${
+                isBoardOpen ? 'right-1' : 'left-1'
+              }`}
+            />
+          </button>
+        </label>
       </div>
 
       {/* Search, Filter Tabs, Select All */}

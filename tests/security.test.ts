@@ -284,6 +284,39 @@ describe('Server store persistence, moderation, and backup v2', () => {
       assert.equal(bulk.ok, true);
       if (bulk.ok) assert.equal(bulk.count, 1);
       assert.ok(!store.getPublicSnapshot().notes.some((n) => n.id === r1.note.id));
+
+      // Re-approve one note, then close the board: existing note stays visible, new submit returns 403
+      store.updateNoteStatus(r1.note.id, 'approved');
+      assert.equal(store.getPublicSnapshot().notes.some((n) => n.id === r1.note.id), true);
+
+      const closeRes = store.updateSettings({ notesBoardOpen: false });
+      assert.equal(closeRes.ok, true);
+      assert.equal(store.getPublicSnapshot().notes.some((n) => n.id === r1.note.id), true);
+      assert.equal(store.getAdminSnapshot().notes.some((n) => n.id === r1.note.id), true);
+
+      const blockedSubmit = store.submitComment({
+        nama: 'Tamu',
+        pesan: 'Coba kirim saat papan ditutup',
+        warna: '#FFF3B8',
+      });
+      assert.equal(blockedSubmit.ok, false);
+      if (!blockedSubmit.ok) {
+        assert.equal(blockedSubmit.status, 403);
+        assert.equal(blockedSubmit.code, 'board_closed');
+      }
+
+      const allowedReport = store.reportComment(r1.note.id, 'ip-b');
+      assert.equal(allowedReport.ok, true);
+
+      // Reopen restores visibility and submission
+      store.updateSettings({ notesBoardOpen: true });
+      assert.equal(store.getPublicSnapshot().notes.some((n) => n.id === r1.note.id), true);
+      const reopenedSubmit = store.submitComment({
+        nama: 'Tamu',
+        pesan: 'Sekarang papan sudah buka lagi',
+        warna: '#D6F2E4',
+      });
+      assert.equal(reopenedSubmit.ok, true);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

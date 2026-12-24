@@ -84,6 +84,21 @@ export const AdminPengaturanPage: React.FC = () => {
     }
   };
 
+  const handleToggleBoardOpen = async () => {
+    const next = !(db.settings.notesBoardOpen !== false);
+    const res = await editSettings({ notesBoardOpen: next });
+    if (res.ok) {
+      showToast(
+        next
+          ? 'Papan catatan pengunjung sekarang dibuka kembali.'
+          : 'Papan catatan pengunjung ditutup sementara.',
+        'success'
+      );
+    } else {
+      showToast(res.error || 'Gagal menyimpan status papan catatan.', 'error');
+    }
+  };
+
   const handleExportJson = async () => {
     if (busyBackup) return;
     setBusyBackup(true);
@@ -196,26 +211,49 @@ export const AdminPengaturanPage: React.FC = () => {
           </div>
         </div>
 
-        <label className="flex items-center justify-between lg:justify-end gap-3 text-sm text-[#111218] shrink-0 cursor-pointer">
-          <span className="text-xs sm:text-sm font-medium">
-            Tayangkan catatan baru otomatis
-          </span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={db.settings.commentAutoApprove}
-            onClick={() => void handleToggleAutoApprove()}
-            className={`w-11 h-6 rounded-full relative transition-colors cursor-pointer shrink-0 ${
-              db.settings.commentAutoApprove ? 'bg-[#3B54FF]' : 'bg-[#C9CDE6]'
-            }`}
-          >
-            <span
-              className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${
-                db.settings.commentAutoApprove ? 'right-1' : 'left-1'
+        <div className="flex flex-col gap-3 shrink-0 lg:items-end">
+          <label className="flex items-center justify-between lg:justify-end gap-3 text-sm text-[#111218] cursor-pointer">
+            <span className="text-xs sm:text-sm font-medium">
+              Buka papan catatan pengunjung
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={db.settings.notesBoardOpen !== false}
+              onClick={() => void handleToggleBoardOpen()}
+              className={`w-11 h-6 rounded-full relative transition-colors cursor-pointer shrink-0 ${
+                db.settings.notesBoardOpen !== false ? 'bg-[#3B54FF]' : 'bg-[#C9CDE6]'
               }`}
-            />
-          </button>
-        </label>
+            >
+              <span
+                className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${
+                  db.settings.notesBoardOpen !== false ? 'right-1' : 'left-1'
+                }`}
+              />
+            </button>
+          </label>
+
+          <label className="flex items-center justify-between lg:justify-end gap-3 text-sm text-[#111218] cursor-pointer">
+            <span className="text-xs sm:text-sm font-medium">
+              Tayangkan catatan baru otomatis
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={db.settings.commentAutoApprove}
+              onClick={() => void handleToggleAutoApprove()}
+              className={`w-11 h-6 rounded-full relative transition-colors cursor-pointer shrink-0 ${
+                db.settings.commentAutoApprove ? 'bg-[#3B54FF]' : 'bg-[#C9CDE6]'
+              }`}
+            >
+              <span
+                className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${
+                  db.settings.commentAutoApprove ? 'right-1' : 'left-1'
+                }`}
+              />
+            </button>
+          </label>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">

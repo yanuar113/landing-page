@@ -112,29 +112,30 @@ export const AdminSidebar: React.FC = () => {
         </button>
       </div>
 
-      {/* Mobile Slide-out Sidebar */}
+      {/* Mobile Slide-out Sidebar (opens from right to match menu button) */}
       <AnimatePresence>
         {mobileOpen && (
-          <div className="lg:hidden fixed inset-0 z-50 flex">
+          <div className="lg:hidden fixed inset-0 z-[70] flex justify-end">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 bg-black/60"
+              className="fixed inset-0 bg-black/60 backdrop-blur-[2px]"
             />
             <motion.aside
-              initial={{ x: '-100%' }}
+              initial={{ x: '100%' }}
               animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ duration: 0.25 }}
-              className="relative z-10 w-[260px] h-full bg-[#0E1736] text-white px-5 py-6 flex flex-col"
+              exit={{ x: '100%' }}
+              transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 w-[268px] max-w-[85vw] h-full bg-[#0E1736] text-white px-5 py-6 flex flex-col border-l border-white/10 shadow-[-20px_0_48px_rgba(0,0,0,0.45)]"
             >
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Tutup menu admin"
-                className="absolute right-4 top-5 w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white cursor-pointer"
+                className="absolute right-4 top-5 w-9 h-9 rounded-xl bg-white/10 hover:bg-white/18 flex items-center justify-center text-white transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>

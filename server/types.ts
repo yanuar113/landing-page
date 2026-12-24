@@ -67,6 +67,7 @@ export type SecurityEventType =
   | 'comment.rate_limited'
   | 'comment.turnstile_failed'
   | 'comment.reported'
+  | 'comment.board_closed'
   | 'validation.rejected'
   | 'backup.exported'
   | 'backup.imported'

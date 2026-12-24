@@ -395,7 +395,7 @@ export const AdminHalamanPage: React.FC = () => {
                     type="button"
                     role="switch"
                     aria-checked={item.buka}
-                    aria-label={`Status buka ${item.label}`}
+                    aria-label={`Status ${item.label}: ${item.buka ? 'Buka' : 'Libur'}`}
                     onClick={() => updateHour(idx, { buka: !item.buka })}
                     className={`w-10 h-6 rounded-full relative transition-colors cursor-pointer ${
                       item.buka ? 'bg-[#3B54FF]' : 'bg-[#C9CDE6]'
@@ -407,24 +407,32 @@ export const AdminHalamanPage: React.FC = () => {
                       }`}
                     />
                   </button>
-                  <input
-                    type="text"
-                    aria-label={`Buka ${item.label}`}
-                    disabled={!item.buka}
-                    value={item.jamBuka}
-                    onChange={(e) => updateHour(idx, { jamBuka: e.target.value })}
-                    className="w-full px-3 py-2 border border-[#D3D8F3] rounded-xl text-sm bg-white tabular-nums disabled:opacity-45"
-                  />
-                  <input
-                    type="text"
-                    aria-label={`Tutup ${item.label}`}
-                    disabled={!item.buka}
-                    value={item.jamTutup}
-                    onChange={(e) =>
-                      updateHour(idx, { jamTutup: e.target.value })
-                    }
-                    className="w-full px-3 py-2 border border-[#D3D8F3] rounded-xl text-sm bg-white tabular-nums disabled:opacity-45"
-                  />
+                  {item.buka ? (
+                    <>
+                      <input
+                        type="text"
+                        aria-label={`Buka ${item.label}`}
+                        value={item.jamBuka}
+                        onChange={(e) =>
+                          updateHour(idx, { jamBuka: e.target.value })
+                        }
+                        className="w-full px-3 py-2 border border-[#D3D8F3] rounded-xl text-sm bg-white tabular-nums"
+                      />
+                      <input
+                        type="text"
+                        aria-label={`Tutup ${item.label}`}
+                        value={item.jamTutup}
+                        onChange={(e) =>
+                          updateHour(idx, { jamTutup: e.target.value })
+                        }
+                        className="w-full px-3 py-2 border border-[#D3D8F3] rounded-xl text-sm bg-white tabular-nums"
+                      />
+                    </>
+                  ) : (
+                    <span className="col-span-2 px-3 py-2 border border-[#E3E6F7] rounded-xl text-sm bg-[#F4F6FD] text-[#6b7094] font-medium text-center">
+                      Libur
+                    </span>
+                  )}
                 </div>
               ))}
             </div>

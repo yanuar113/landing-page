@@ -160,6 +160,14 @@ app.post(
     const ip = getClientIp(req);
     const ipHash = hashClientIp(ip);
 
+    if (!store.isNotesBoardOpen()) {
+      logSecurityEvent('comment.board_closed', { ipHash });
+      res.status(403).json({
+        error: 'Pengiriman catatan baru sedang ditutup sementara.',
+      });
+      return;
+    }
+
     // Rate limiting: max 1 comment / 60s AND max 5 / hour per IP
     const burst = limiter.check(`comment-burst:${ipHash}`, 1, 60 * 1000);
     if (!burst.allowed) {
@@ -211,7 +219,9 @@ app.post(
     });
 
     if (!result.ok) {
-      if (result.code === 'spam') {
+      if (result.code === 'board_closed') {
+        logSecurityEvent('comment.board_closed', { ipHash });
+      } else if (result.code === 'spam') {
         logSecurityEvent('comment.spam_blocked', { ipHash });
       } else if (result.code === 'duplicate') {
         logSecurityEvent('comment.duplicate_blocked', { ipHash });
@@ -406,6 +416,7 @@ app.get('/api/admin/bootstrap', requireAdmin, (_req: Request, res: Response) => 
       storageMode: 'atomic-file',
       activeSessions: sessions.getActiveCount(),
       commentAutoApprove: snapshot.settings.commentAutoApprove,
+      notesBoardOpen: snapshot.settings.notesBoardOpen,
     },
   });
 });

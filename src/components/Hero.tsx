@@ -120,14 +120,16 @@ export const Hero: React.FC<HeroProps> = ({ onSelectMenu }) => {
             type="button"
             onClick={() => onSelectMenu?.(kopiSusu)}
             style={{ '--note-rotate': '-5deg' } as React.CSSProperties}
-            className="animate-kopung-float absolute left-0 sm:left-2 top-3 sm:top-16 z-20 bg-white text-[#111218] px-3 py-2 sm:px-5 sm:py-3.5 rounded-xl sm:rounded-2xl shadow-xl text-left cursor-pointer hover:scale-105 transition-transform"
+            className="group animate-kopung-float absolute left-0 sm:left-2 top-3 sm:top-16 z-20 bg-white text-[#111218] px-3 py-2 sm:px-5 sm:py-3.5 rounded-xl sm:rounded-2xl shadow-xl ring-1 ring-transparent text-left cursor-pointer transition-[transform,box-shadow,ring-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 hover:shadow-[0_20px_40px_rgba(14,23,54,0.45)] hover:ring-[#D8C2A9]/70"
           >
-            <div className="font-heading text-[9px] sm:text-[10px] tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#2B3FC0] font-semibold">
+            <div className="font-heading text-[9px] sm:text-[10px] tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#2B3FC0] font-semibold transition-colors duration-300 group-hover:text-[#6F4E37]">
               {kopiSusu.badge || 'Best seller'}
             </div>
             <div className="mt-0.5 flex items-baseline gap-1.5 sm:gap-2">
-              <b className="font-heading text-xs sm:text-base">{kopiSusu.nama}</b>
-              <span className="text-[11px] sm:text-[13px] text-[#4a4d5c] tabular-nums">
+              <b className="font-heading text-xs sm:text-base transition-colors duration-300 group-hover:text-[#2B3FC0]">
+                {kopiSusu.nama}
+              </b>
+              <span className="inline-block text-[11px] sm:text-[13px] font-medium text-[#4a4d5c] tabular-nums transition-all duration-300 ease-out group-hover:text-[#3B2314] group-hover:scale-105 group-hover:font-semibold">
                 {formatRupiah(kopiSusu.harga)}
               </span>
             </div>
@@ -145,14 +147,16 @@ export const Hero: React.FC<HeroProps> = ({ onSelectMenu }) => {
                 animationDelay: '-3s',
               } as React.CSSProperties
             }
-            className="animate-kopung-float absolute right-0 sm:right-2 bottom-3 sm:bottom-14 z-20 bg-[#D6F2E4] text-[#111218] px-3 py-2 sm:px-5 sm:py-3.5 rounded-xl sm:rounded-2xl shadow-xl text-left cursor-pointer hover:scale-105 transition-transform"
+            className="group animate-kopung-float absolute right-0 sm:right-2 bottom-3 sm:bottom-14 z-20 bg-[#D6F2E4] text-[#111218] px-3 py-2 sm:px-5 sm:py-3.5 rounded-xl sm:rounded-2xl shadow-xl ring-1 ring-transparent text-left cursor-pointer transition-[transform,box-shadow,ring-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 hover:shadow-[0_20px_40px_rgba(14,23,54,0.45)] hover:ring-[#1d6b4a]/35"
           >
-            <div className="font-heading text-[9px] sm:text-[10px] tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#1d6b4a] font-semibold">
+            <div className="font-heading text-[9px] sm:text-[10px] tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#1d6b4a] font-semibold transition-colors duration-300 group-hover:text-[#114f36]">
               {matchaLatte.badge || 'Favorit'}
             </div>
             <div className="mt-0.5 flex items-baseline gap-1.5 sm:gap-2">
-              <b className="font-heading text-xs sm:text-base">{matchaLatte.nama}</b>
-              <span className="text-[11px] sm:text-[13px] text-[#354b40] tabular-nums">
+              <b className="font-heading text-xs sm:text-base transition-colors duration-300 group-hover:text-[#114f36]">
+                {matchaLatte.nama}
+              </b>
+              <span className="inline-block text-[11px] sm:text-[13px] font-medium text-[#354b40] tabular-nums transition-all duration-300 ease-out group-hover:text-[#0f3d29] group-hover:scale-105 group-hover:font-semibold">
                 {formatRupiah(matchaLatte.harga)}
               </span>
             </div>

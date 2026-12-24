@@ -193,6 +193,8 @@ export function getRealtimeOpenStatus(
   }
 
   // Otherwise look for next open day within 7 days
+  const isTodayOff = !todayHour?.buka;
+  const closedPrefix = isTodayOff ? 'Libur' : 'Tutup';
   for (let offset = 1; offset <= 7; offset++) {
     const nextKey = DAY_KEYS_BY_INDEX[(dayIndex + offset) % 7];
     const nextHour = findHour(nextKey);
@@ -202,8 +204,8 @@ export function getRealtimeOpenStatus(
         offset === 1 ? 'besok' : nextHour.label || DAY_LABELS[nextKey] || nextKey;
       return {
         isOpen: false,
-        label: `Tutup · buka ${when} ${openLabel}`,
-        shortLabel: `Tutup · ${when} ${openLabel}`,
+        label: `${closedPrefix} · buka ${when} ${openLabel}`,
+        shortLabel: `${closedPrefix} · ${when} ${openLabel}`,
         wibTime,
         todayKey: dayKey,
       };
@@ -212,8 +214,8 @@ export function getRealtimeOpenStatus(
 
   return {
     isOpen: false,
-    label: 'Sementara tutup',
-    shortLabel: 'Tutup',
+    label: 'Sementara libur',
+    shortLabel: 'Libur',
     wibTime,
     todayKey: dayKey,
   };

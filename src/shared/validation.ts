@@ -1,4 +1,12 @@
-export type NoteColor = '#FFF3B8' | '#D9E6FF' | '#D6F2E4' | '#FFE0CC';
+export type NoteColor =
+  | '#FFF3B8'
+  | '#D9E6FF'
+  | '#D6F2E4'
+  | '#FFE0CC'
+  | '#F7DDF0'
+  | '#E6DDFC'
+  | '#F3E6D3'
+  | '#D4F1F4';
 
 export type NoteStatus =
   | 'pending'
@@ -25,6 +33,10 @@ export const ALLOWED_NOTE_COLORS: readonly NoteColor[] = [
   '#D9E6FF',
   '#D6F2E4',
   '#FFE0CC',
+  '#F7DDF0',
+  '#E6DDFC',
+  '#F3E6D3',
+  '#D4F1F4',
 ];
 
 export const ALLOWED_NOTE_STATUSES: readonly NoteStatus[] = [
@@ -754,6 +766,8 @@ export function validateBackupPayload(
       typeof s.useLogoAsFavicon === 'boolean' ? s.useLogoAsFavicon : true,
     commentAutoApprove:
       typeof s.commentAutoApprove === 'boolean' ? s.commentAutoApprove : false,
+    notesBoardOpen:
+      typeof s.notesBoardOpen === 'boolean' ? s.notesBoardOpen : true,
   };
 
   // Validate categories

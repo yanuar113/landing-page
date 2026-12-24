@@ -10,6 +10,7 @@ import { MotionConfig } from 'motion/react';
 import { KopungProvider } from './context/KopungContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ToastContainer } from './components/ui/Toast';
+import { ScrollToTopButton } from './components/ScrollToTopButton';
 import { PublicLayout } from './layouts/PublicLayout';
 import { HomePage } from './pages/public/HomePage';
 import {
@@ -154,6 +155,7 @@ export default function App() {
               {/* Fallback */}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            <ScrollToTopButton />
             <ToastContainer />
           </HashRouter>
         </KopungProvider>

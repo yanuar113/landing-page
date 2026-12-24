@@ -111,6 +111,7 @@ export interface ShopSettings {
   logoColorMode: LogoColorMode;
   useLogoAsFavicon: boolean;
   commentAutoApprove: boolean;
+  notesBoardOpen: boolean;
 }
 
 export interface InstagramTile {
@@ -139,6 +140,7 @@ export interface SecurityStatusSummary {
   storageMode: 'atomic-file';
   activeSessions: number;
   commentAutoApprove: boolean;
+  notesBoardOpen: boolean;
 }
 
 export interface PublicBootstrapResponse {

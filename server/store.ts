@@ -107,6 +107,10 @@ export class KopungServerStore {
         settings: {
           ...fresh.settings,
           ...(parsed.settings as Partial<ShopSettings>),
+          notesBoardOpen:
+            typeof (parsed.settings as Partial<ShopSettings>).notesBoardOpen === 'boolean'
+              ? Boolean((parsed.settings as Partial<ShopSettings>).notesBoardOpen)
+              : true,
         },
         categories: Array.isArray(parsed.categories)
           ? parsed.categories
@@ -316,6 +320,10 @@ export class KopungServerStore {
   }
 
   // ---------- READ ----------
+
+  isNotesBoardOpen(): boolean {
+    return this.state.settings.notesBoardOpen !== false;
+  }
 
   getPublicSnapshot() {
     // Only return explicitly approved or reported notes publicly (never pending/rejected/hidden)
@@ -768,6 +776,10 @@ export class KopungServerStore {
         typeof updates.commentAutoApprove === 'boolean'
           ? updates.commentAutoApprove
           : cur.commentAutoApprove,
+      notesBoardOpen:
+        typeof updates.notesBoardOpen === 'boolean'
+          ? updates.notesBoardOpen
+          : cur.notesBoardOpen,
     };
 
     this.state.settings = next;
@@ -907,6 +919,15 @@ export class KopungServerStore {
       }
     | { ok: false; status: number; code: string; error: string } {
     this.pruneTransientRecords();
+
+    if (!this.isNotesBoardOpen()) {
+      return {
+        ok: false,
+        status: 403,
+        code: 'board_closed',
+        error: 'Pengiriman catatan baru sedang ditutup sementara.',
+      };
+    }
 
     // Honeypot field — bots often fill hidden inputs
     if (typeof payload.honeypot === 'string' && payload.honeypot.trim().length > 0) {
