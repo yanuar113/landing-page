@@ -53,17 +53,17 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     );
   }
 
-  // Compatible with Google Fonts, Google Maps embed, Cloudflare Turnstile, and AI Studio iframe preview
+  // Compatible with Google Fonts, Google Maps embed, Cloudflare Turnstile, Cloudflare Web Analytics, and AI Studio iframe preview
   const csp = [
     "default-src 'self'",
     "base-uri 'self'",
     "object-src 'none'",
-    "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+    "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' data: https:",
     "frame-src 'self' https://www.google.com https://maps.google.com https://challenges.cloudflare.com",
-    "connect-src 'self' https://challenges.cloudflare.com",
+    "connect-src 'self' https://challenges.cloudflare.com https://cloudflareinsights.com",
   ].join('; ');
   res.setHeader('Content-Security-Policy', csp);
 
