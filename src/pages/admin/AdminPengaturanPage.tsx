@@ -9,6 +9,7 @@ import {
 import { useKopung } from '../../context/KopungContext';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { PageMeta } from '../../components/ui/PageMeta';
+import { PasswordInput } from '../../components/ui/PasswordInput';
 import { validateAdminPasswordStrength } from '../../shared/validation';
 
 export const AdminPengaturanPage: React.FC = () => {
@@ -276,9 +277,8 @@ export const AdminPengaturanPage: React.FC = () => {
             >
               Password saat ini
             </label>
-            <input
+            <PasswordInput
               id="pw-old"
-              type="password"
               autoComplete="current-password"
               disabled={envOverride}
               value={currentPw}
@@ -294,9 +294,8 @@ export const AdminPengaturanPage: React.FC = () => {
             >
               Password baru (min. 10 karakter, huruf &amp; angka)
             </label>
-            <input
+            <PasswordInput
               id="pw-new"
-              type="password"
               autoComplete="new-password"
               disabled={envOverride}
               value={newPw}
@@ -312,9 +311,8 @@ export const AdminPengaturanPage: React.FC = () => {
             >
               Ulangi password baru
             </label>
-            <input
+            <PasswordInput
               id="pw-conf"
-              type="password"
               autoComplete="new-password"
               disabled={envOverride}
               value={confirmPw}

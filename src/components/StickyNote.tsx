@@ -68,7 +68,7 @@ const FLOAT_VARIANTS = [
   { cls: 'animate-kopung-note-c', duration: '6.2s' },
 ];
 
-export const StickyNote: React.FC<StickyNoteProps> = ({
+const StickyNoteInner: React.FC<StickyNoteProps> = ({
   note,
   displayColor,
   delayIndex = 0,
@@ -133,3 +133,5 @@ export const StickyNote: React.FC<StickyNoteProps> = ({
     </div>
   );
 };
+
+export const StickyNote = React.memo(StickyNoteInner);

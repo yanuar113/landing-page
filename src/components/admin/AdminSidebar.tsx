@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { useKopung } from '../../context/KopungContext';
@@ -7,7 +7,7 @@ import { LogoMark } from '../LogoMark';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 
 const ADMIN_NAV = [
-  { to: '/admin', label: 'Kelola Menu', end: true },
+  { to: '/admin', label: 'Kelola Menu', end: true, matchPaths: ['/admin', '/admin/menu'] },
   { to: '/admin/kategori', label: 'Kategori', end: false },
   { to: '/admin/halaman', label: 'Halaman & Info Kedai', end: false },
   { to: '/admin/logo', label: 'Logo & Identitas', end: false },
@@ -19,6 +19,7 @@ const ADMIN_NAV = [
 export const AdminSidebar: React.FC = () => {
   const { newNotesCount, logoutAdmin } = useKopung();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -46,13 +47,16 @@ export const AdminSidebar: React.FC = () => {
             to={item.to}
             end={item.end}
             onClick={onItemClick}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-colors ${
-                isActive
+            className={({ isActive }) => {
+              const active = item.matchPaths
+                ? item.matchPaths.includes(pathname)
+                : isActive;
+              return `flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-colors ${
+                active
                   ? 'bg-[#3B54FF] text-white font-medium'
                   : 'text-[#AAB0D6] hover:bg-white/8 hover:text-white'
-              }`
-            }
+              }`;
+            }}
           >
             <span className="flex-1 truncate">{item.label}</span>
             {item.badge && newNotesCount > 0 && (

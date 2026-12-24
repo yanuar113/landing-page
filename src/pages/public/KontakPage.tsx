@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { useKopung } from '../../context/KopungContext';
 import { PageMeta } from '../../components/ui/PageMeta';
 import { getRealtimeOpenStatus } from '../../utils/formatters';
 import { sanitizeGoogleMapsSrc, sanitizeSafeHttpUrl } from '../../shared/validation';
 import { DEFAULT_MAPS_EMBED_URL } from '../../data/seedData';
+import { buildBreadcrumbSchema, buildCoffeeShopSchema } from '../../utils/seo';
 import {
   REVEAL_VIEWPORT,
   fadeInVariants,
@@ -45,11 +46,24 @@ export const KontakPage: React.FC = () => {
   const openHour = s.jamOperasional.find((h) => h.buka)?.jamBuka || '17.00';
   const closeHour = s.jamOperasional.find((h) => h.buka)?.jamTutup || '23.30';
 
+  const kontakStructuredData = useMemo(
+    () => [
+      buildCoffeeShopSchema(s),
+      buildBreadcrumbSchema([
+        { name: 'Beranda', path: '/' },
+        { name: 'Kontak', path: '/kontak' },
+      ]),
+    ],
+    [s]
+  );
+
   return (
     <>
       <PageMeta
         title={`Kontak & Lokasi — ${s.namaKedai}`}
-        description={`Lokasi ${s.namaKedai} di ${s.alamat}. Buka setiap hari ${openHour} – ${closeHour}.`}
+        description={`Lokasi ${s.namaKedai} di ${s.alamat}. Buka setiap hari ${openHour} – ${closeHour} WIB.`}
+        canonicalPath="/kontak"
+        structuredData={kontakStructuredData}
       />
 
       {/* Header */}

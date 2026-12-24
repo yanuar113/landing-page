@@ -386,9 +386,13 @@ export async function verifyTurnstileToken(
   const tokenHash = sha256Hex(trimmed);
   const now = Date.now();
 
-  // Prune expired token hashes (> 10 minutes)
+  // Prune expired token hashes (> 10 minutes) and cap memory footprint
   for (const [k, exp] of usedTurnstileTokens.entries()) {
     if (exp <= now) usedTurnstileTokens.delete(k);
+  }
+  if (usedTurnstileTokens.size >= 5000) {
+    const oldestKey = usedTurnstileTokens.keys().next().value;
+    if (oldestKey) usedTurnstileTokens.delete(oldestKey);
   }
 
   if (usedTurnstileTokens.has(tokenHash)) {

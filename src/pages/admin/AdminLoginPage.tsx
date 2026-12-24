@@ -4,6 +4,7 @@ import { motion } from 'motion/react';
 import { useKopung } from '../../context/KopungContext';
 import { LogoMark } from '../../components/LogoMark';
 import { PageMeta } from '../../components/ui/PageMeta';
+import { PasswordInput } from '../../components/ui/PasswordInput';
 import { validateAdminPasswordStrength } from '../../shared/validation';
 
 export const AdminLoginPage: React.FC = () => {
@@ -105,6 +106,8 @@ export const AdminLoginPage: React.FC = () => {
     <div className="min-h-screen bg-white text-[#111218] grid grid-cols-1 lg:grid-cols-[1.1fr_1fr]">
       <PageMeta
         title={`${isSetupMode ? 'Siapkan Admin' : 'Masuk Admin'} — ${db.settings.namaKedai}`}
+        description="Halaman masuk panel admin Kedai Kopi Kopung."
+        robots="noindex, nofollow, noarchive"
       />
 
       {/* Left Navy Panel with Checkerboard */}
@@ -158,9 +161,8 @@ export const AdminLoginPage: React.FC = () => {
                   >
                     Password admin baru
                   </label>
-                  <input
+                  <PasswordInput
                     id="setup-password"
-                    type="password"
                     autoComplete="new-password"
                     value={password}
                     onChange={(e) => {
@@ -179,9 +181,8 @@ export const AdminLoginPage: React.FC = () => {
                   >
                     Ulangi password admin
                   </label>
-                  <input
+                  <PasswordInput
                     id="setup-confirm"
-                    type="password"
                     autoComplete="new-password"
                     value={confirmPassword}
                     onChange={(e) => {
@@ -233,9 +234,8 @@ export const AdminLoginPage: React.FC = () => {
                 >
                   Password
                 </label>
-                <input
+                <PasswordInput
                   id="admin-password"
-                  type="password"
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => {

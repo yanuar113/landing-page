@@ -5,6 +5,7 @@ import { useKopung } from '../../context/KopungContext';
 import { CategoryTabs } from '../../components/CategoryTabs';
 import { MenuCard } from '../../components/MenuCard';
 import { PageMeta } from '../../components/ui/PageMeta';
+import { buildBreadcrumbSchema, buildMenuSchema } from '../../utils/seo';
 import {
   cardGridStaggerVariants,
   heroTextVariants,
@@ -99,11 +100,24 @@ export const MenuPage: React.FC = () => {
   const getCategoryNote = (katId: string) =>
     db.categories.find((c) => c.id === katId)?.catatan || '';
 
+  const menuStructuredData = useMemo(
+    () => [
+      buildMenuSchema(db.settings, sortedCategories, visibleMenus),
+      buildBreadcrumbSchema([
+        { name: 'Beranda', path: '/' },
+        { name: 'Menu', path: '/menu' },
+      ]),
+    ],
+    [db.settings, sortedCategories, visibleMenus]
+  );
+
   return (
     <>
       <PageMeta
         title={`Menu — ${db.settings.namaKedai}`}
-        description={`Daftar lengkap menu kopi, non-kopi, dan camilan di ${db.settings.namaKedai}.`}
+        description={`Jelajahi daftar menu kopi, non-kopi, dan camilan di ${db.settings.namaKedai}, Yogyakarta. Harga bersahabat untuk ngopi santai dan nongkrong.`}
+        canonicalPath="/menu"
+        structuredData={menuStructuredData}
       />
 
       {/* Page Header */}

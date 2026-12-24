@@ -67,8 +67,18 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   ].join('; ');
   res.setHeader('Content-Security-Policy', csp);
 
+  // Prevent search engines from indexing API responses and admin panel routes
+  if (
+    req.path === '/api' ||
+    req.path.startsWith('/api/') ||
+    req.path === '/admin' ||
+    req.path.startsWith('/admin/')
+  ) {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+  }
+
   // Strict origin-checked CORS for API routes (never wildcard on authenticated routes)
-  if (req.path.startsWith('/api/')) {
+  if (req.path === '/api' || req.path.startsWith('/api/')) {
     res.setHeader('Cache-Control', 'no-store');
     const origin = req.headers.origin;
     if (origin && isSameOriginOrAllowed(req)) {
@@ -603,7 +613,7 @@ app.post('/api/admin/reset', verifyOrigin, requireAdmin, (req: Request, res: Res
 });
 
 // Unknown API route returns JSON 404
-app.use('/api/*', (_req: Request, res: Response) => {
+app.use('/api', (_req: Request, res: Response) => {
   res.status(404).json({ error: 'Endpoint tidak ditemukan.' });
 });
 
@@ -624,6 +634,24 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 // ---------- STATIC / VITE FRONTEND ----------
 
 async function startServer() {
+  const KNOWN_SPA_ROUTES = new Set([
+    '/',
+    '/menu',
+    '/tentang',
+    '/kontak',
+    '/admin',
+    '/admin/login',
+    '/admin/menu',
+    '/admin/kategori',
+    '/admin/halaman',
+    '/admin/logo',
+    '/admin/foto-tentang',
+    '/admin/catatan',
+    '/admin/pengaturan',
+  ]);
+  const MISSING_ASSET_RE =
+    /^\/assets\/|\.(?:js|mjs|cjs|css|map|png|jpe?g|webp|gif|svg|ico|woff2?|ttf|eot|json|xml|txt)$/i;
+
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
@@ -633,11 +661,36 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
+
+    // Explicit SEO endpoints with clean Content-Type and caching
+    app.get('/robots.txt', (_req: Request, res: Response) => {
+      const file = path.join(distDir, 'robots.txt');
+      if (fs.existsSync(file)) {
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+        res.sendFile(file);
+        return;
+      }
+      res.status(404).type('text/plain').send('Not found');
+    });
+
+    app.get('/sitemap.xml', (_req: Request, res: Response) => {
+      const file = path.join(distDir, 'sitemap.xml');
+      if (fs.existsSync(file)) {
+        res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+        res.sendFile(file);
+        return;
+      }
+      res.status(404).type('text/plain').send('Not found');
+    });
+
     app.use(
       '/assets',
       express.static(path.join(distDir, 'assets'), {
         maxAge: '1y',
         immutable: true,
+        fallthrough: true,
       })
     );
     app.use(
@@ -646,14 +699,33 @@ async function startServer() {
         maxAge: '7d',
       })
     );
-    app.use(express.static(distDir, { maxAge: '1h' }));
-    app.get('*', (_req: Request, res: Response) => {
-      const indexHtml = path.join(distDir, 'index.html');
-      if (fs.existsSync(indexHtml)) {
-        res.sendFile(indexHtml);
-      } else {
-        res.status(404).send('Build belum tersedia. Jalankan npm run build.');
+    app.use(
+      express.static(distDir, {
+        index: false,
+        maxAge: '1h',
+      })
+    );
+
+    // SPA fallback for BrowserRouter clean URLs
+    app.get('*', (req: Request, res: Response) => {
+      const cleanPath =
+        req.path === '/' ? '/' : req.path.replace(/\/+$/, '');
+
+      // Never return HTML for missing static assets
+      if (MISSING_ASSET_RE.test(req.path)) {
+        res.status(404).type('text/plain').send('Asset not found.');
+        return;
       }
+
+      const indexHtml = path.join(distDir, 'index.html');
+      if (!fs.existsSync(indexHtml)) {
+        res.status(404).send('Build belum tersedia. Jalankan npm run build.');
+        return;
+      }
+
+      res.setHeader('Cache-Control', 'no-cache');
+      const status = KNOWN_SPA_ROUTES.has(cleanPath) ? 200 : 404;
+      res.status(status).sendFile(indexHtml);
     });
   }
 

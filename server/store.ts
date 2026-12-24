@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -166,13 +167,23 @@ export class KopungServerStore {
 
   private persistAtomic(next: ServerDatabaseEnvelope): void {
     const dir = path.dirname(this.dbPath);
+    const suffix = crypto.randomBytes(4).toString('hex');
     const tmpPath = path.join(
       dir,
-      `.kopung-db.${process.pid}.${Date.now()}.tmp`
+      `.kopung-db.${process.pid}.${Date.now()}.${suffix}.tmp`
     );
     const payload = JSON.stringify(next, null, 2);
-    fs.writeFileSync(tmpPath, payload, { encoding: 'utf8', mode: 0o600 });
-    fs.renameSync(tmpPath, this.dbPath);
+    try {
+      fs.writeFileSync(tmpPath, payload, { encoding: 'utf8', mode: 0o600 });
+      fs.renameSync(tmpPath, this.dbPath);
+    } catch (err) {
+      try {
+        if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
+      } catch {
+        // ignore cleanup failure
+      }
+      throw err;
+    }
   }
 
   private commit(): void {

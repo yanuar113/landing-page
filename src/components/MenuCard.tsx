@@ -11,7 +11,7 @@ interface MenuCardProps {
   onClick: (menu: MenuItem) => void;
 }
 
-export const MenuCard: React.FC<MenuCardProps> = ({
+const MenuCardInner: React.FC<MenuCardProps> = ({
   menu,
   categoryName,
   onClick,
@@ -130,3 +130,5 @@ export const MenuCard: React.FC<MenuCardProps> = ({
     </motion.article>
   );
 };
+
+export const MenuCard = React.memo(MenuCardInner);

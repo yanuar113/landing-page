@@ -11,6 +11,7 @@ import { PageMeta } from '../../components/ui/PageMeta';
 import { formatRupiah, formatShortRupiah } from '../../utils/formatters';
 import { sanitizeSafeHttpUrl } from '../../shared/validation';
 import { prefetchRoute } from '../../utils/routePreload';
+import { buildCoffeeShopSchema, buildWebSiteSchema } from '../../utils/seo';
 import {
   REVEAL_VIEWPORT,
   cardGridStaggerVariants,
@@ -74,11 +75,18 @@ export const HomePage: React.FC = () => {
   const getCategoryNote = (katId: string) =>
     db.categories.find((c) => c.id === katId)?.catatan || '';
 
+  const homeStructuredData = useMemo(
+    () => [buildCoffeeShopSchema(s, minPrice), buildWebSiteSchema(s)],
+    [s, minPrice]
+  );
+
   return (
     <>
       <PageMeta
         title={`${s.namaKedai} — ${s.tagline}`}
         description={s.heroSubjudul}
+        canonicalPath="/"
+        structuredData={homeStructuredData}
       />
 
       <Hero onSelectMenu={(menu) => setSelectedMenu(menu)} />

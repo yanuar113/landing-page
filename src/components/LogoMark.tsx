@@ -53,6 +53,8 @@ export const LogoMark: React.FC<LogoMarkProps> = ({
       <img
         src={src}
         alt={`Logo ${namaKedai}`}
+        width={variant === 'fill' ? 240 : dim}
+        height={variant === 'fill' ? 240 : dim}
         decoding="async"
         fetchPriority={variant === 'fill' ? 'high' : 'auto'}
         style={
@@ -73,6 +75,8 @@ export const LogoMark: React.FC<LogoMarkProps> = ({
       <img
         src={DEFAULT_LOGO_URL}
         alt={`Logo ${namaKedai}`}
+        width={240}
+        height={240}
         decoding="async"
         fetchPriority="high"
         className={`w-full h-full object-cover object-center shrink-0 select-none ${className}`}

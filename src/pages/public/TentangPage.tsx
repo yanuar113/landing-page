@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { useKopung } from '../../context/KopungContext';
 import { PageMeta } from '../../components/ui/PageMeta';
 import { formatRupiah } from '../../utils/formatters';
+import { buildBreadcrumbSchema } from '../../utils/seo';
 import {
   REVEAL_VIEWPORT,
   fadeInVariants,
@@ -52,11 +53,22 @@ export const TentangPage: React.FC = () => {
     tim: 'h-[150px] sm:h-[240px]',
   };
 
+  const tentangStructuredData = useMemo(
+    () =>
+      buildBreadcrumbSchema([
+        { name: 'Beranda', path: '/' },
+        { name: 'Tentang', path: '/tentang' },
+      ]),
+    []
+  );
+
   return (
     <>
       <PageMeta
         title={`Tentang Kami — ${s.namaKedai}`}
         description={s.tentangParagraf1}
+        canonicalPath="/tentang"
+        structuredData={tentangStructuredData}
       />
 
       {/* Header */}

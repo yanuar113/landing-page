@@ -1,10 +1,10 @@
 import React, { Suspense, useEffect } from 'react';
 import {
-  HashRouter,
-  Navigate,
+  BrowserRouter,
   Route,
   Routes,
   useLocation,
+  useNavigate,
 } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { KopungProvider } from './context/KopungContext';
@@ -28,6 +28,9 @@ const TentangPage = React.lazy(() =>
 );
 const KontakPage = React.lazy(() =>
   loadKontakPage().then((m) => ({ default: m.KontakPage }))
+);
+const NotFoundPage = React.lazy(() =>
+  import('./pages/public/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
 );
 
 // Lazy-load admin routes so public visitors do not download CMS code
@@ -70,7 +73,7 @@ const PublicRouteFallback: React.FC = () => (
 );
 
 const AdminRouteFallback: React.FC = () => (
-  <div className="min-h-screen bg-[#f5efe4] flex items-center justify-center p-6">
+  <div className="min-h-screen bg-[#EEF0FB] flex items-center justify-center p-6">
     <p className="text-[13px] font-medium text-[#1b2c57]/70">Memuat panel admin…</p>
   </div>
 );
@@ -87,12 +90,32 @@ const ScrollToTop: React.FC = () => {
   return null;
 };
 
+/**
+ * Compatibility redirect for legacy HashRouter links (e.g. "/#/menu" -> "/menu").
+ */
+const LegacyHashRedirect: React.FC = () => {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const rawHash = window.location.hash;
+    if (rawHash && rawHash.startsWith('#/')) {
+      const target = rawHash.slice(1);
+      if (target.startsWith('/') && !target.startsWith('//')) {
+        navigate(target, { replace: true });
+      }
+    }
+  }, [navigate]);
+
+  return null;
+};
+
 export default function App() {
   return (
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
         <KopungProvider>
-          <HashRouter>
+          <BrowserRouter>
+            <LegacyHashRedirect />
             <ScrollToTop />
             <Routes>
               {/* Public Routes */}
@@ -122,6 +145,14 @@ export default function App() {
                     </Suspense>
                   }
                 />
+                <Route
+                  path="*"
+                  element={
+                    <Suspense fallback={<PublicRouteFallback />}>
+                      <NotFoundPage />
+                    </Suspense>
+                  }
+                />
               </Route>
 
               {/* Admin Login */}
@@ -144,6 +175,7 @@ export default function App() {
                 }
               >
                 <Route index element={<AdminMenuPage />} />
+                <Route path="menu" element={<AdminMenuPage />} />
                 <Route path="kategori" element={<AdminKategoriPage />} />
                 <Route path="halaman" element={<AdminHalamanPage />} />
                 <Route path="logo" element={<AdminLogoPage />} />
@@ -151,13 +183,10 @@ export default function App() {
                 <Route path="catatan" element={<AdminCatatanPage />} />
                 <Route path="pengaturan" element={<AdminPengaturanPage />} />
               </Route>
-
-              {/* Fallback */}
-              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             <ScrollToTopButton />
             <ToastContainer />
-          </HashRouter>
+          </BrowserRouter>
         </KopungProvider>
       </MotionConfig>
     </ErrorBoundary>
