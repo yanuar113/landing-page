@@ -8,7 +8,11 @@ import { CategoryTabs } from '../../components/CategoryTabs';
 import { MenuCard } from '../../components/MenuCard';
 import { NotesBoard } from '../../components/NotesBoard';
 import { PageMeta } from '../../components/ui/PageMeta';
-import { formatRupiah, formatShortRupiah } from '../../utils/formatters';
+import {
+  formatRupiah,
+  formatShortRupiah,
+  getOperatingScheduleSummary,
+} from '../../utils/formatters';
 import { sanitizeSafeHttpUrl } from '../../shared/validation';
 import { prefetchRoute } from '../../utils/routePreload';
 import { buildCoffeeShopSchema, buildWebSiteSchema } from '../../utils/seo';
@@ -48,15 +52,10 @@ export const HomePage: React.FC = () => {
     return Math.min(...prices);
   }, [availableMenus]);
 
-  const firstOpenHour = useMemo(() => {
-    const openDay = s.jamOperasional.find((h) => h.buka);
-    return openDay?.jamBuka || '17.00';
-  }, [s.jamOperasional]);
-
-  const firstCloseHour = useMemo(() => {
-    const openDay = s.jamOperasional.find((h) => h.buka);
-    return openDay?.jamTutup || '23.30';
-  }, [s.jamOperasional]);
+  const scheduleSummary = useMemo(
+    () => getOperatingScheduleSummary(s.jamOperasional),
+    [s.jamOperasional]
+  );
 
   // Menu Pilihan: featured items (or filtered by category when tab clicked)
   const displayedMenus = useMemo(() => {
@@ -119,10 +118,10 @@ export const HomePage: React.FC = () => {
           <div className="grid grid-cols-3 sm:flex sm:flex-wrap gap-3 sm:gap-10 mt-6 sm:mt-9">
             <div>
               <div className="font-heading text-[24px] sm:text-[44px] font-bold tabular-nums text-white leading-tight">
-                {firstOpenHour}
+                {scheduleSummary.statValue}
               </div>
               <div className="text-[11px] sm:text-[13px] text-[#AAB0D6] mt-0.5 sm:mt-1">
-                Buka tiap hari
+                {scheduleSummary.statCaption}
               </div>
             </div>
             <div>
@@ -157,7 +156,7 @@ export const HomePage: React.FC = () => {
               DAY
             </span>
             <span className="font-heading text-xl sm:text-[30px] font-bold tabular-nums">
-              {firstOpenHour.replace('.', ':')}
+              {scheduleSummary.firstOpenHour.replace('.', ':')}
             </span>
           </div>
           <div className="bg-[#0B122B] p-4 sm:p-7 flex flex-col justify-between text-right text-white">
@@ -165,7 +164,7 @@ export const HomePage: React.FC = () => {
               NIGHT
             </span>
             <span className="font-heading text-xl sm:text-[30px] font-bold tabular-nums">
-              {firstCloseHour.replace('.', ':')}
+              {scheduleSummary.firstCloseHour.replace('.', ':')}
             </span>
           </div>
         </motion.div>
@@ -267,7 +266,7 @@ export const HomePage: React.FC = () => {
             <p className="text-[#C9D0FF] leading-relaxed text-sm sm:text-base m-0">
               {s.alamat}
               <br />
-              Buka setiap hari {firstOpenHour} – {firstCloseHour} WIB
+              {scheduleSummary.locationLine}
             </p>
           </div>
           <div className="mt-5 sm:mt-7 grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 sm:gap-3">

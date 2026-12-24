@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { MenuItem } from '../types/kopung';
@@ -26,6 +26,15 @@ export const MenuDetailModal: React.FC<MenuDetailModalProps> = ({
 }) => {
   const modalRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const touchStateRef = useRef<{
+    startX: number;
+    startY: number;
+    lastX: number;
+    axis: 'none' | 'x' | 'y';
+  } | null>(null);
+
+  const [swipeDir, setSwipeDir] = useState<1 | -1>(1);
+  const [dragOffsetX, setDragOffsetX] = useState(0);
 
   useModalFocusTrap(Boolean(menu), modalRef, onClose, closeBtnRef);
 
@@ -38,6 +47,24 @@ export const MenuDetailModal: React.FC<MenuDetailModalProps> = ({
     idx >= 0 && allMenus.length > 1
       ? allMenus[(idx + 1) % allMenus.length]
       : null;
+
+  const goPrev = useCallback(() => {
+    if (!prevMenu) return;
+    setSwipeDir(-1);
+    onSelectMenu(prevMenu);
+  }, [prevMenu, onSelectMenu]);
+
+  const goNext = useCallback(() => {
+    if (!nextMenu) return;
+    setSwipeDir(1);
+    onSelectMenu(nextMenu);
+  }, [nextMenu, onSelectMenu]);
+
+  // Reset transient drag state when menu changes
+  useEffect(() => {
+    setDragOffsetX(0);
+    touchStateRef.current = null;
+  }, [menu?.id]);
 
   // Prevent background scroll while modal is open
   useEffect(() => {
@@ -54,14 +81,64 @@ export const MenuDetailModal: React.FC<MenuDetailModalProps> = ({
     if (!menu || (!prevMenu && !nextMenu)) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'ArrowLeft' && prevMenu) {
-        onSelectMenu(prevMenu);
+        goPrev();
       } else if (e.key === 'ArrowRight' && nextMenu) {
-        onSelectMenu(nextMenu);
+        goNext();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [menu, prevMenu, nextMenu, onSelectMenu]);
+  }, [menu, prevMenu, nextMenu, goPrev, goNext]);
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if ((!prevMenu && !nextMenu) || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    touchStateRef.current = {
+      startX: t.clientX,
+      startY: t.clientY,
+      lastX: t.clientX,
+      axis: 'none',
+    };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    const state = touchStateRef.current;
+    if (!state || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - state.startX;
+    const dy = t.clientY - state.startY;
+    state.lastX = t.clientX;
+
+    if (state.axis === 'none') {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      state.axis = Math.abs(dx) > Math.abs(dy) * 1.25 ? 'x' : 'y';
+    }
+
+    if (state.axis === 'x') {
+      // Gentle visual resistance while dragging horizontally
+      setDragOffsetX(Math.max(-44, Math.min(44, dx * 0.28)));
+    }
+  };
+
+  const handleTouchEnd = () => {
+    const state = touchStateRef.current;
+    touchStateRef.current = null;
+    setDragOffsetX(0);
+    if (!state || state.axis !== 'x') return;
+
+    const dx = state.lastX - state.startX;
+    const SWIPE_THRESHOLD = 52;
+    if (dx <= -SWIPE_THRESHOLD && nextMenu) {
+      goNext();
+    } else if (dx >= SWIPE_THRESHOLD && prevMenu) {
+      goPrev();
+    }
+  };
+
+  const handleTouchCancel = () => {
+    touchStateRef.current = null;
+    setDragOffsetX(0);
+  };
 
   const categoryNote = menu ? getCategoryNote(menu.kategoriId) : '';
   const hasPhoto = Boolean(menu?.foto);
@@ -91,11 +168,19 @@ export const MenuDetailModal: React.FC<MenuDetailModalProps> = ({
 
           <motion.div
             ref={modalRef}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            onTouchCancel={handleTouchCancel}
             initial={{ opacity: 0, y: 24, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 18, scale: 0.98 }}
-            transition={{ duration: 0.26, ease: REVEAL_EASE }}
-            className="relative z-10 w-full max-w-[900px] max-h-[90dvh] sm:max-h-[86vh] bg-white text-[#111218] rounded-t-[26px] sm:rounded-[30px] overflow-hidden flex flex-col md:grid md:grid-cols-[1.02fr_1fr] shadow-2xl"
+            animate={{ opacity: 1, x: dragOffsetX, y: 0, scale: 1 }}
+            exit={{ opacity: 0, x: 0, y: 18, scale: 0.98 }}
+            transition={
+              dragOffsetX !== 0
+                ? { duration: 0 }
+                : { duration: 0.26, ease: REVEAL_EASE }
+            }
+            className="relative z-10 w-full max-w-[900px] max-h-[90dvh] sm:max-h-[86vh] bg-white text-[#111218] rounded-t-[26px] sm:rounded-[30px] overflow-hidden flex flex-col md:grid md:grid-cols-[1.02fr_1fr] shadow-2xl touch-pan-y"
           >
             {/* Mobile drag handle indicator */}
             <div
@@ -125,12 +210,12 @@ export const MenuDetailModal: React.FC<MenuDetailModalProps> = ({
                 </span>
               )}
 
-              <AnimatePresence mode="wait">
+              <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={menu.id}
-                  initial={{ opacity: 0, scale: 1.02 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
+                  initial={{ opacity: 0, x: swipeDir * 24, scale: 1.02 }}
+                  animate={{ opacity: 1, x: 0, scale: 1 }}
+                  exit={{ opacity: 0, x: swipeDir * -20 }}
                   transition={{ duration: 0.22, ease: REVEAL_EASE }}
                   className="w-full h-full flex items-center justify-center"
                 >
@@ -153,18 +238,29 @@ export const MenuDetailModal: React.FC<MenuDetailModalProps> = ({
                   )}
                 </motion.div>
               </AnimatePresence>
+
+              {(prevMenu || nextMenu) && (
+                <div
+                  aria-hidden="true"
+                  className="md:hidden pointer-events-none absolute bottom-2.5 right-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#0E1736]/60 backdrop-blur-xs px-2.5 py-1 text-[10px] font-heading tracking-[0.06em] text-white/90"
+                >
+                  <ChevronLeft className="w-3 h-3" />
+                  <span>Geser</span>
+                  <ChevronRight className="w-3 h-3" />
+                </div>
+              )}
             </div>
 
             {/* Right Info Panel */}
             <div className="flex-1 min-h-0 flex flex-col bg-white">
               {/* Scrollable details */}
               <div className="flex-1 overflow-y-auto scrollbar-none px-5 pt-5 pb-4 sm:px-8 sm:pt-8 sm:pb-6 md:px-9 md:pt-10">
-                <AnimatePresence mode="wait">
+                <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={menu.id}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
+                    initial={{ opacity: 0, x: swipeDir * 14 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: swipeDir * -10 }}
                     transition={{ duration: 0.2, ease: REVEAL_EASE }}
                   >
                     <div className="flex items-center justify-between gap-2 pr-0 md:pr-9">
@@ -231,7 +327,7 @@ export const MenuDetailModal: React.FC<MenuDetailModalProps> = ({
                   {prevMenu ? (
                     <button
                       type="button"
-                      onClick={() => onSelectMenu(prevMenu)}
+                      onClick={goPrev}
                       className="group flex items-center gap-2 rounded-xl border border-[#E3E6F7] px-3 py-2.5 text-left hover:border-[#3B54FF]/40 hover:bg-[#F7F8FD] transition-colors cursor-pointer min-w-0"
                     >
                       <ChevronLeft
@@ -254,7 +350,7 @@ export const MenuDetailModal: React.FC<MenuDetailModalProps> = ({
                   {nextMenu ? (
                     <button
                       type="button"
-                      onClick={() => onSelectMenu(nextMenu)}
+                      onClick={goNext}
                       className="group flex items-center justify-end gap-2 rounded-xl border border-[#E3E6F7] px-3 py-2.5 text-right hover:border-[#3B54FF]/40 hover:bg-[#F7F8FD] transition-colors cursor-pointer min-w-0"
                     >
                       <span className="min-w-0">

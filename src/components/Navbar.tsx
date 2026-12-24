@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { useKopung } from '../context/KopungContext';
@@ -16,8 +16,14 @@ const NAV_LINKS = [
 
 export const Navbar: React.FC = () => {
   const { db } = useKopung();
+  const { pathname, search } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
+
+  // Automatically close mobile drawer when navigating (including browser Back/Forward)
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname, search]);
 
   useEffect(() => {
     const tick = () => setNow(new Date());

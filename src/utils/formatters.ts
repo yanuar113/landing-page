@@ -221,6 +221,145 @@ export function getRealtimeOpenStatus(
   };
 }
 
+const ORDERED_DAY_KEYS = [
+  'senin',
+  'selasa',
+  'rabu',
+  'kamis',
+  'jumat',
+  'sabtu',
+  'minggu',
+] as const;
+
+export interface OperatingScheduleSummary {
+  hasOpenDays: boolean;
+  openCount: number;
+  firstOpenHour: string;
+  firstCloseHour: string;
+  statValue: string;
+  statCaption: string;
+  locationLine: string;
+}
+
+function formatDayLabel(hari: string, fallback?: string): string {
+  return fallback || DAY_LABELS[hari] || hari;
+}
+
+function formatDayListId(days: Array<{ hari: string; label: string }>): string {
+  const names = days.map((d) => formatDayLabel(d.hari, d.label));
+  if (names.length <= 1) return names[0] || '';
+  if (names.length === 2) return `${names[0]} & ${names[1]}`;
+  return `${names.slice(0, -1).join(', ')} & ${names[names.length - 1]}`;
+}
+
+function formatDayRangesId(
+  orderedDays: Array<{ hari: string; label: string; buka: boolean }>
+): string {
+  const ranges: string[] = [];
+  let start: number | null = null;
+
+  for (let i = 0; i <= orderedDays.length; i++) {
+    const isOpen = i < orderedDays.length && orderedDays[i].buka;
+    if (isOpen && start === null) {
+      start = i;
+    } else if (!isOpen && start !== null) {
+      const end = i - 1;
+      const startLabel = formatDayLabel(orderedDays[start].hari, orderedDays[start].label);
+      const endLabel = formatDayLabel(orderedDays[end].hari, orderedDays[end].label);
+      if (start === end) {
+        ranges.push(startLabel);
+      } else if (end === start + 1) {
+        ranges.push(`${startLabel}, ${endLabel}`);
+      } else {
+        ranges.push(`${startLabel}–${endLabel}`);
+      }
+      start = null;
+    }
+  }
+
+  return ranges.join(', ');
+}
+
+export function getOperatingScheduleSummary(
+  jamOperasional: Array<{
+    hari: string;
+    label: string;
+    buka: boolean;
+    jamBuka: string;
+    jamTutup: string;
+  }>
+): OperatingScheduleSummary {
+  const ordered = ORDERED_DAY_KEYS.map((key) => {
+    const found = jamOperasional.find((h) => h.hari === key);
+    return (
+      found || {
+        hari: key,
+        label: DAY_LABELS[key] || key,
+        buka: false,
+        jamBuka: '',
+        jamTutup: '',
+      }
+    );
+  });
+
+  const openDays = ordered.filter((d) => d.buka);
+  const closedDays = ordered.filter((d) => !d.buka);
+
+  if (openDays.length === 0) {
+    return {
+      hasOpenDays: false,
+      openCount: 0,
+      firstOpenHour: '—',
+      firstCloseHour: '—',
+      statValue: 'Libur',
+      statCaption: 'Sementara libur',
+      locationLine: 'Sementara libur — cek info terbaru secara berkala',
+    };
+  }
+
+  const firstOpenHour = openDays[0].jamBuka || '17.00';
+  const firstCloseHour = openDays[0].jamTutup || '23.30';
+  const uniqueHours = new Set(
+    openDays.map((d) => `${d.jamBuka || '17.00'}–${d.jamTutup || '23.30'}`)
+  );
+  const allSameHours = uniqueHours.size === 1;
+  const hoursRange = `${firstOpenHour} – ${firstCloseHour} WIB`;
+
+  let statCaption = 'Buka tiap hari';
+  if (closedDays.length === 1) {
+    statCaption = `Libur ${formatDayLabel(closedDays[0].hari, closedDays[0].label)}`;
+  } else if (closedDays.length > 1) {
+    statCaption = `Buka ${openDays.length} hari/minggu`;
+  }
+
+  let locationLine: string;
+  if (closedDays.length === 0) {
+    locationLine = allSameHours
+      ? `Buka setiap hari ${hoursRange}`
+      : 'Buka setiap hari · jam berbeda tiap hari';
+  } else if (closedDays.length <= 2) {
+    const liburText = `Libur ${formatDayListId(closedDays)}`;
+    locationLine = allSameHours
+      ? `Buka ${hoursRange} · ${liburText}`
+      : `${liburText} · cek jam operasional di Info lengkap`;
+  } else {
+    const openRanges = formatDayRangesId(ordered);
+    locationLine = allSameHours
+      ? `Buka ${openRanges}, ${hoursRange}`
+      : `Buka ${openRanges} · cek jam di Info lengkap`;
+  }
+
+  return {
+    hasOpenDays: true,
+    openCount: openDays.length,
+    firstOpenHour,
+    firstCloseHour,
+    statValue: firstOpenHour,
+    statCaption,
+    locationLine,
+  };
+}
+
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   const kb = bytes / 1024;

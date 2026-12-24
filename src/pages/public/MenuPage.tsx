@@ -1,4 +1,5 @@
-import React, { Suspense, useMemo, useState } from 'react';
+import React, { Suspense, useCallback, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ChevronDown, Search, X } from 'lucide-react';
 import { useKopung } from '../../context/KopungContext';
@@ -34,10 +35,70 @@ function normalizeSearchText(text: string): string {
 
 export const MenuPage: React.FC = () => {
   const { db, sortedCategories, sortedMenus, getCategoryName } = useKopung();
-  const [activeCategory, setActiveCategory] = useState('semua');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState<SortOption>('default');
+  const [searchParams, setSearchParams] = useSearchParams();
   const [selectedMenu, setSelectedMenu] = useState<MenuItem | null>(null);
+
+  const rawCategory = searchParams.get('kategori') || 'semua';
+  const activeCategory = useMemo(() => {
+    if (rawCategory === 'semua') return 'semua';
+    if (sortedCategories.length === 0) return 'semua';
+    return sortedCategories.some((c) => c.id === rawCategory)
+      ? rawCategory
+      : 'semua';
+  }, [rawCategory, sortedCategories]);
+
+  const searchQuery = searchParams.get('q') || '';
+
+  const rawSort = searchParams.get('urut') || 'default';
+  const sortBy: SortOption =
+    rawSort === 'termurah' || rawSort === 'termahal' ? rawSort : 'default';
+
+  const updateFilterParams = useCallback(
+    (updates: { kategori?: string; q?: string; urut?: SortOption }) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+
+          if ('kategori' in updates) {
+            const val = updates.kategori || 'semua';
+            if (val === 'semua') next.delete('kategori');
+            else next.set('kategori', val);
+          }
+
+          if ('q' in updates) {
+            const val = updates.q || '';
+            if (val.trim().length === 0) next.delete('q');
+            else next.set('q', val);
+          }
+
+          if ('urut' in updates) {
+            const val = updates.urut || 'default';
+            if (val === 'default') next.delete('urut');
+            else next.set('urut', val);
+          }
+
+          return next;
+        },
+        { replace: true }
+      );
+    },
+    [setSearchParams]
+  );
+
+  const setActiveCategory = useCallback(
+    (kategori: string) => updateFilterParams({ kategori }),
+    [updateFilterParams]
+  );
+
+  const setSearchQuery = useCallback(
+    (q: string) => updateFilterParams({ q }),
+    [updateFilterParams]
+  );
+
+  const setSortBy = useCallback(
+    (urut: SortOption) => updateFilterParams({ urut }),
+    [updateFilterParams]
+  );
 
   const visibleMenus = useMemo(
     () => sortedMenus.filter((m) => m.tersedia),
@@ -82,11 +143,9 @@ export const MenuPage: React.FC = () => {
     searchQuery.trim().length > 0 ||
     sortBy !== 'default';
 
-  const resetAllFilters = () => {
-    setActiveCategory('semua');
-    setSearchQuery('');
-    setSortBy('default');
-  };
+  const resetAllFilters = useCallback(() => {
+    setSearchParams({}, { replace: true });
+  }, [setSearchParams]);
 
   const activeCategoryNotes = useMemo(() => {
     if (activeCategory === 'semua') {

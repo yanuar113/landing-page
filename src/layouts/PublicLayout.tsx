@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
+import { FloatingMenuPaper } from '../components/FloatingMenuPaper';
 import { REVEAL_EASE } from '../utils/motion';
 
 export const PublicLayout: React.FC = () => {
@@ -18,6 +19,7 @@ export const PublicLayout: React.FC = () => {
         <Outlet />
       </motion.main>
       <Footer />
+      <FloatingMenuPaper />
     </div>
   );
 };
